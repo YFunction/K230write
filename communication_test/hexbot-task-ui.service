@@ -1,0 +1,19 @@
+[Unit]
+Description=HEXBOT OLED task menu and Z-E axis control
+After=local-fs.target dexarm-pinmux.service
+Wants=dexarm-pinmux.service
+Conflicts=hexbot-oled.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root
+ExecStart=/usr/bin/python3 -u /root/hexbot_task_menu.py
+Restart=always
+RestartSec=2
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

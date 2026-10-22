@@ -1,0 +1,14 @@
+[Unit]
+Description=K230 Wi-Fi priority, WHU portal login, and web server gate
+After=systemd-networkd.service netplan-wpa-wlan0.service
+Wants=systemd-networkd.service netplan-wpa-wlan0.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/writeapi/network_manager.py
+Restart=always
+RestartSec=5
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=multi-user.target

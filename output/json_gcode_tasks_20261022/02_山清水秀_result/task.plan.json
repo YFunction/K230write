@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "task_id": "02_山清水秀_result",
+  "text": "山清水秀",
+  "kind": "text",
+  "role": "single",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 360.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 360.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "山",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -36.327,
+          36.327
+        ],
+        [
+          266.177,
+          333.828
+        ]
+      ],
+      "strokes": 3,
+      "rail_e_mm": 0.0
+    },
+    {
+      "character": "清",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -51.055,
+          51.054
+        ],
+        [
+          259.794,
+          340.234
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 120.0
+    },
+    {
+      "character": "水",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -53.018,
+          53.018
+        ],
+        [
+          268.54,
+          331.461
+        ]
+      ],
+      "strokes": 3,
+      "rail_e_mm": 240.0
+    },
+    {
+      "character": "秀",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -51.055,
+          51.055
+        ],
+        [
+          263.318,
+          336.7
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 360.0
+    }
+  ],
+  "character_end_source_lines": {
+    "484": "山",
+    "1519": "清",
+    "2196": "水",
+    "3108": "秀"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\02_山清水秀\\result.json",
+      "sha256": "656e7b6d16dfa814d524357477a692a82d056aa29d385ab74d635b243e590d64"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "05fc142d05a577d411e2ecdd5cd4ff510bcdc3d793af9c7ad51f6e7d2f2e33be",
+  "validation": {
+    "commands": 3236,
+    "draw_segments": 2927,
+    "rail_segments": 144,
+    "path_length_mm": 3370.449,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -53.018,
+        53.018
+      ],
+      "Y": [
+        259.794,
+        340.234
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        360.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

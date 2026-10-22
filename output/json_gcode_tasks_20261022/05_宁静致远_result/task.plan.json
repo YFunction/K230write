@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "task_id": "05_宁静致远_result",
+  "text": "宁静致远",
+  "kind": "text",
+  "role": "single",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 360.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 360.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "宁",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -50.193,
+          50.193
+        ],
+        [
+          263.359,
+          336.604
+        ]
+      ],
+      "strokes": 3,
+      "rail_e_mm": 0.0
+    },
+    {
+      "character": "静",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -52.089,
+          52.079
+        ],
+        [
+          256.784,
+          343.219
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 120.0
+    },
+    {
+      "character": "致",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -43.551,
+          43.55
+        ],
+        [
+          251.083,
+          348.925
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 240.0
+    },
+    {
+      "character": "远",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -49.248,
+          49.105
+        ],
+        [
+          250.943,
+          349.057
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 360.0
+    }
+  ],
+  "character_end_source_lines": {
+    "692": "宁",
+    "1783": "静",
+    "3040": "致",
+    "4088": "远"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\05_宁静致远\\result.json",
+      "sha256": "c97e5ac229391b83ae5780f976253debb08ff85f818086699c0054a12e0add95"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "fc4e4a2f6de7c4244b96080a2e144d13d2888ef470d8d13af639927baaef7585",
+  "validation": {
+    "commands": 4211,
+    "draw_segments": 3882,
+    "rail_segments": 144,
+    "path_length_mm": 4033.016,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -52.089,
+        52.079
+      ],
+      "Y": [
+        250.943,
+        349.057
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        360.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

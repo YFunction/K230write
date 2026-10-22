@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "task_id": "03_yuyouren_caoshu_上联",
+  "text": "書習張長史",
+  "kind": "couplet_line",
+  "role": "upper",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 540,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 540,
+  "rail_pitch_mm": 135,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "書",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -57.714,
+          57.714
+        ],
+        [
+          264.843,
+          335.157
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 0
+    },
+    {
+      "character": "習",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -56.562,
+          56.565
+        ],
+        [
+          244.405,
+          355.599
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 135
+    },
+    {
+      "character": "張",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -59.473,
+          59.473
+        ],
+        [
+          244.92,
+          355.075
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 270
+    },
+    {
+      "character": "長",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.008,
+          58.008
+        ],
+        [
+          258.752,
+          341.223
+        ]
+      ],
+      "strokes": 3,
+      "rail_e_mm": 405
+    },
+    {
+      "character": "史",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -55.094,
+          55.094
+        ],
+        [
+          239.942,
+          360.058
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 540
+    }
+  ],
+  "character_end_source_lines": {
+    "791": "書",
+    "2073": "習",
+    "3221": "張",
+    "4016": "長",
+    "4878": "史"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\上联\\01_書.json",
+      "sha256": "53a54d55d23f238cae182ce3d2a5dc7183a7ca5cc8d7c2f3727ce1f2b630b1a4"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\上联\\02_習.json",
+      "sha256": "3f3d7424448ef19be6dbaf91e75ef74dd058affc5dba60dc0f78ba496edda33f"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\上联\\03_張.json",
+      "sha256": "b69b9a74acc7e6497935db98b120ffdd9c8ab27e3a1dac375fbe464dcafa3b27"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\上联\\04_長.json",
+      "sha256": "a14853a5fb85bd90397064535e2c45044296b79bf62a6bc9ff53b4b31b111de2"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\上联\\05_史.json",
+      "sha256": "cd2ce501e4c191e95eaa54e023d8ce6ce4a715315bbd56ea3d4aaac0d125e3ce"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "4c46234f7058469f51060892e5aa252abf07338a6fd6ea01cbc7600c6ea87ff3",
+  "validation": {
+    "commands": 5067,
+    "draw_segments": 4613,
+    "rail_segments": 216,
+    "path_length_mm": 5247.361,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -59.473,
+        59.473
+      ],
+      "Y": [
+        239.942,
+        360.058
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        540.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

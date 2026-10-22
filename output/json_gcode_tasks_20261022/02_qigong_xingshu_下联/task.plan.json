@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "task_id": "02_qigong_xingshu_下联",
+  "text": "从无字句处读书",
+  "kind": "couplet_line",
+  "role": "lower",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 720.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 720.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "从",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -27.846,
+          27.842
+        ],
+        [
+          277.688,
+          322.312
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 0.0
+    },
+    {
+      "character": "无",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -27.246,
+          27.246
+        ],
+        [
+          277.735,
+          322.265
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 120.0
+    },
+    {
+      "character": "字",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -30.541,
+          30.543
+        ],
+        [
+          281.557,
+          318.443
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 240.0
+    },
+    {
+      "character": "句",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -23.109,
+          23.11
+        ],
+        [
+          285.076,
+          314.929
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 360.0
+    },
+    {
+      "character": "处",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -28.125,
+          28.125
+        ],
+        [
+          278.047,
+          321.957
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 480.0
+    },
+    {
+      "character": "读",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -29.882,
+          29.882
+        ],
+        [
+          278.45,
+          321.695
+        ]
+      ],
+      "strokes": 9,
+      "rail_e_mm": 600.0
+    },
+    {
+      "character": "书",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -28.109,
+          28.139
+        ],
+        [
+          275.683,
+          324.317
+        ]
+      ],
+      "strokes": 8,
+      "rail_e_mm": 720.0
+    }
+  ],
+  "character_end_source_lines": {
+    "423": "从",
+    "812": "无",
+    "1249": "字",
+    "1569": "句",
+    "1970": "处",
+    "2392": "读",
+    "2973": "书"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\01_从.json",
+      "sha256": "7c4f27f944e9ddc38ec0130e80e731e8df828319b19b7fc2ff849101c89fa23b"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\02_无.json",
+      "sha256": "38b31f9098f25af13723d628a8bfdd993e4965b5389bb8d395c3af40179c2fa2"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\03_字.json",
+      "sha256": "5d5c9160197f03b5d8bad5430ae1f2df915e02c0dbaffcdfe5720d2039776f3d"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\04_句.json",
+      "sha256": "7abdd5595ed214dee158af5df9fb1fcb2c4e789fc1c8430b2c527d97709b5f9c"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\05_处.json",
+      "sha256": "5a629b50b7ed39286ea66255f020c1cd1086082358bdf57a8c0ac5970ebec2d1"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\06_读.json",
+      "sha256": "b1dbcec48e3ef48c75ddc819dde983ac16db587de3c9072ad20a4c2f2282cbcd"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\下联\\07_书.json",
+      "sha256": "f60dc8ccac2897dc30d6513ff34ffc47e428bb358919fc84751b37368c266aae"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "b440cf7c03dc9f2fdc49f8b74466dc8eaaab582d304fc3316b2bc4fd280becb6",
+  "validation": {
+    "commands": 3211,
+    "draw_segments": 2553,
+    "rail_segments": 288,
+    "path_length_mm": 5288.849,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -30.541,
+        30.543
+      ],
+      "Y": [
+        275.683,
+        324.317
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        720.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

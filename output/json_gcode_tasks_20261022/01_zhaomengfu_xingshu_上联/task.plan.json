@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "task_id": "01_zhaomengfu_xingshu_上联",
+  "text": "天增歲月人增壽",
+  "kind": "couplet_line",
+  "role": "upper",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 810,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 810,
+  "rail_pitch_mm": 135,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "天",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -45.41,
+          45.41
+        ],
+        [
+          241.992,
+          358.009
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 0
+    },
+    {
+      "character": "增",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.887,
+          58.887
+        ],
+        [
+          246.951,
+          353.05
+        ]
+      ],
+      "strokes": 12,
+      "rail_e_mm": 135
+    },
+    {
+      "character": "歲",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -59.758,
+          59.758
+        ],
+        [
+          254.766,
+          345.243
+        ]
+      ],
+      "strokes": 13,
+      "rail_e_mm": 270
+    },
+    {
+      "character": "月",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -55.849,
+          55.853
+        ],
+        [
+          269.448,
+          330.553
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 405
+    },
+    {
+      "character": "人",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 2.9349
+      },
+      "local_xy_bounds_mm": [
+        [
+          -36.035,
+          36.035
+        ],
+        [
+          242.831,
+          363.047
+        ]
+      ],
+      "strokes": 2,
+      "rail_e_mm": 540
+    },
+    {
+      "character": "增",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 1.1928
+      },
+      "local_xy_bounds_mm": [
+        [
+          -51.806,
+          51.805
+        ],
+        [
+          244.655,
+          357.74
+        ]
+      ],
+      "strokes": 8,
+      "rail_e_mm": 675
+    },
+    {
+      "character": "壽",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.032,
+          58.041
+        ],
+        [
+          249.609,
+          350.39
+        ]
+      ],
+      "strokes": 13,
+      "rail_e_mm": 810
+    }
+  ],
+  "character_end_source_lines": {
+    "627": "天",
+    "1950": "增",
+    "2984": "歲",
+    "3752": "月",
+    "4175": "人",
+    "5365": "增",
+    "6689": "壽"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\01_天.json",
+      "sha256": "76e267a55fabef328a7d59e19a443e169e9f83f8e765dd151b0408e5746e2ef0"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\02_增.json",
+      "sha256": "e5f965bef4250397e6bc5b7bf0f84d2c39c770332ea9e70fb448a21e0eb19aff"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\03_歲.json",
+      "sha256": "4d34e4665ef1e2d2f99ddefc2ad3bcba0fbcc4e3e0a00a3c2a6fb8e05eac0858"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\04_月.json",
+      "sha256": "4aaed4d11bbbbb60875e8b7819e6e2cbbcd660bc4f3ec9abb518c62e184d7f19"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\05_人.json",
+      "sha256": "28977eca71f95cda4702720d7dec6c31e51a0ec22cbace867ca5624e93b6aab7"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\06_增.json",
+      "sha256": "1eef350df63bbacc42b0f0d2a968df8a498f781f8d3e648237d80260fc2ca07d"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\上联\\07_壽.json",
+      "sha256": "585e318e907a0f99c196d0d8c96329082a1cbfa118f0aa4f203faeb4e164c9ee"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "c83a924f563056a19658d1d2cf1db6ed009044e75328f653b2e66c03d012f663",
+  "validation": {
+    "commands": 6952,
+    "draw_segments": 6205,
+    "rail_segments": 324,
+    "path_length_mm": 8690.199,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -59.758,
+        59.758
+      ],
+      "Y": [
+        241.992,
+        363.047
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        810.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

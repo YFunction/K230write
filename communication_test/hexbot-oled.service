@@ -1,0 +1,17 @@
+[Unit]
+Description=HEXBOT OLED USB keyboard terminal
+After=local-fs.target systemd-udev-trigger.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root
+ExecStart=/usr/bin/python3 -u /root/oled_terminal.py
+Restart=always
+RestartSec=2
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

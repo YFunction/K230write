@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "task_id": "astra_text_json_split_20261021_03_03_liu_jian_mao_cao",
+  "text": "福",
+  "kind": "fu",
+  "role": "single",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "front_fu",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 0.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 0.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "福",
+      "fit": {
+        "method": "maximum uniform scale in checked front workspace; sampled X search + scale bisection",
+        "rotation_ccw_deg": 0,
+        "reference_cell_mm": 182.5944,
+        "scale_vs_100mm": 1.8259435547544764,
+        "scale_upper_estimate": 1.8296027602750264,
+        "scale_reserve_fraction": 0.002,
+        "center_xy_mm": [
+          37.619999999999656,
+          298.52947684785886
+        ]
+      },
+      "local_xy_bounds_mm": [
+        [
+          -34.615,
+          109.851
+        ],
+        [
+          220.551,
+          376.509
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 0.0
+    }
+  ],
+  "character_end_source_lines": {
+    "1224": "福"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\output\\astra_text_json_split_20261021\\03_03_liu_jian_mao_cao.json",
+      "sha256": "6b588fb3a1a7a53e14dd7285ff4fdd5de62a9d0e7f845ce54511c837f26193b0"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "af263f5da3ef1f780f078c28c93b4f53e56eb7f77af3583f29ae330b0b3c6e2e",
+  "validation": {
+    "commands": 1223,
+    "draw_segments": 1177,
+    "rail_segments": 1,
+    "path_length_mm": 1254.66,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -34.615,
+        109.851
+      ],
+      "Y": [
+        220.551,
+        376.509
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

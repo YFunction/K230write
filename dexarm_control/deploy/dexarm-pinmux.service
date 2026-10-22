@@ -1,0 +1,11 @@
+[Unit]
+Description=Set K230 GPIO11/12 to UART2 for DexArm
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/k230_pinmux
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

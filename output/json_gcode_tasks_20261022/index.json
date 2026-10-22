@@ -1,0 +1,249 @@
+{
+  "inputs": [
+    "D:\\K230\\character\\trajectories",
+    "D:\\K230\\output\\astra_text_json_split_20261021",
+    "D:\\K230\\output\\calligraphy_10_deepseek_astra"
+  ],
+  "task_count": 18,
+  "tasks": [
+    {
+      "task_id": "astra_text_json_split_20261021_01_01_ma_shan_zheng",
+      "text": "福",
+      "kind": "fu",
+      "role": "single",
+      "directory": "astra_text_json_split_20261021_01_01_ma_shan_zheng",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\astra_text_json_split_20261021_01_01_ma_shan_zheng\\task.gcode",
+      "rail_required_travel_mm": 0.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "astra_text_json_split_20261021_02_02_zhi_mang_xing",
+      "text": "福",
+      "kind": "fu",
+      "role": "single",
+      "directory": "astra_text_json_split_20261021_02_02_zhi_mang_xing",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\astra_text_json_split_20261021_02_02_zhi_mang_xing\\task.gcode",
+      "rail_required_travel_mm": 0.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "astra_text_json_split_20261021_03_03_liu_jian_mao_cao",
+      "text": "福",
+      "kind": "fu",
+      "role": "single",
+      "directory": "astra_text_json_split_20261021_03_03_liu_jian_mao_cao",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\astra_text_json_split_20261021_03_03_liu_jian_mao_cao\\task.gcode",
+      "rail_required_travel_mm": 0.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "astra_text_json_split_20261021_04_04_long_cang",
+      "text": "福",
+      "kind": "fu",
+      "role": "single",
+      "directory": "astra_text_json_split_20261021_04_04_long_cang",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\astra_text_json_split_20261021_04_04_long_cang\\task.gcode",
+      "rail_required_travel_mm": 0.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "astra_text_json_split_20261021_05_07_lxgw_wenkai",
+      "text": "福",
+      "kind": "fu",
+      "role": "single",
+      "directory": "astra_text_json_split_20261021_05_07_lxgw_wenkai",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\astra_text_json_split_20261021_05_07_lxgw_wenkai\\task.gcode",
+      "rail_required_travel_mm": 0.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "01_春暖花开_result",
+      "text": "春暖花开",
+      "kind": "text",
+      "role": "single",
+      "directory": "01_春暖花开_result",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\01_春暖花开_result\\task.gcode",
+      "rail_required_travel_mm": 360.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "02_山清水秀_result",
+      "text": "山清水秀",
+      "kind": "text",
+      "role": "single",
+      "directory": "02_山清水秀_result",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\02_山清水秀_result\\task.gcode",
+      "rail_required_travel_mm": 360.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "03_风和日丽_result",
+      "text": "风和日丽",
+      "kind": "text",
+      "role": "single",
+      "directory": "03_风和日丽_result",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\03_风和日丽_result\\task.gcode",
+      "rail_required_travel_mm": 360.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "04_厚德载物_result",
+      "text": "厚德载物",
+      "kind": "text",
+      "role": "single",
+      "directory": "04_厚德载物_result",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\04_厚德载物_result\\task.gcode",
+      "rail_required_travel_mm": 360.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "05_宁静致远_result",
+      "text": "宁静致远",
+      "kind": "text",
+      "role": "single",
+      "directory": "05_宁静致远_result",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\05_宁静致远_result\\task.gcode",
+      "rail_required_travel_mm": 360.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "06_春风迎新岁_upper",
+      "text": "春风迎新岁",
+      "kind": "couplet_line",
+      "role": "upper",
+      "directory": "06_春风迎新岁_upper",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\06_春风迎新岁_upper\\task.gcode",
+      "rail_required_travel_mm": 480.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "06_春风迎新岁_lower",
+      "text": "瑞雪兆丰年",
+      "kind": "couplet_line",
+      "role": "lower",
+      "directory": "06_春风迎新岁_lower",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\06_春风迎新岁_lower\\task.gcode",
+      "rail_required_travel_mm": 480.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "01_zhaomengfu_xingshu_上联",
+      "text": "天增歲月人增壽",
+      "kind": "couplet_line",
+      "role": "upper",
+      "directory": "01_zhaomengfu_xingshu_上联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\01_zhaomengfu_xingshu_上联\\task.gcode",
+      "rail_required_travel_mm": 810,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "01_zhaomengfu_xingshu_下联",
+      "text": "春滿乾坤福滿門",
+      "kind": "couplet_line",
+      "role": "lower",
+      "directory": "01_zhaomengfu_xingshu_下联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\01_zhaomengfu_xingshu_下联\\task.gcode",
+      "rail_required_travel_mm": 810,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "02_qigong_xingshu_上联",
+      "text": "与有肝胆人共事",
+      "kind": "couplet_line",
+      "role": "upper",
+      "directory": "02_qigong_xingshu_上联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\02_qigong_xingshu_上联\\task.gcode",
+      "rail_required_travel_mm": 720.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "02_qigong_xingshu_下联",
+      "text": "从无字句处读书",
+      "kind": "couplet_line",
+      "role": "lower",
+      "directory": "02_qigong_xingshu_下联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\02_qigong_xingshu_下联\\task.gcode",
+      "rail_required_travel_mm": 720.0,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "03_yuyouren_caoshu_上联",
+      "text": "書習張長史",
+      "kind": "couplet_line",
+      "role": "upper",
+      "directory": "03_yuyouren_caoshu_上联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\03_yuyouren_caoshu_上联\\task.gcode",
+      "rail_required_travel_mm": 540,
+      "return_to_origin": true
+    },
+    {
+      "task_id": "03_yuyouren_caoshu_下联",
+      "text": "文學韓退之",
+      "kind": "couplet_line",
+      "role": "lower",
+      "directory": "03_yuyouren_caoshu_下联",
+      "gcode": "D:\\K230\\output\\json_gcode_tasks_20261022\\03_yuyouren_caoshu_下联\\task.gcode",
+      "rail_required_travel_mm": 520,
+      "return_to_origin": true
+    }
+  ],
+  "skipped": [
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\01_春暖花开\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\01_春暖花开\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\02_山清水秀\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\02_山清水秀\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\03_风和日丽\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\03_风和日丽\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\04_厚德载物\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\04_厚德载物\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\05_宁静致远\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\05_宁静致远\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\06_春风迎新岁\\trajectory.json",
+      "reason": "derived millimeter trajectory; normalized source is required"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\06_春风迎新岁\\vision_lower.json",
+      "reason": "covered by canonical result.json"
+    },
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\06_春风迎新岁\\vision_upper.json",
+      "reason": "covered by canonical result.json"
+    }
+  ],
+  "errors": [],
+  "normalized_source_files": 49,
+  "accounted_input_files": 62,
+  "coordinate_system": "paper_zero",
+  "note": "Each task is independent; upper and lower lines are never auto-chained; no serial port opened."
+}

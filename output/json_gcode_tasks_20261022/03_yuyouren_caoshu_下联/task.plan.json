@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "task_id": "03_yuyouren_caoshu_下联",
+  "text": "文學韓退之",
+  "kind": "couplet_line",
+  "role": "lower",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 520,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 520,
+  "rail_pitch_mm": 130,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "文",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -53.32,
+          53.321
+        ],
+        [
+          250.781,
+          349.219
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 0
+    },
+    {
+      "character": "學",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.2774
+      },
+      "local_xy_bounds_mm": [
+        [
+          -46.29,
+          46.289
+        ],
+        [
+          244.416,
+          356.144
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 130
+    },
+    {
+      "character": "韓",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.887,
+          58.887
+        ],
+        [
+          259.843,
+          340.158
+        ]
+      ],
+      "strokes": 10,
+      "rail_e_mm": 260
+    },
+    {
+      "character": "退",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -51.299,
+          51.297
+        ],
+        [
+          242.578,
+          357.422
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 390
+    },
+    {
+      "character": "之",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -57.715,
+          57.715
+        ],
+        [
+          256.906,
+          343.094
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 520
+    }
+  ],
+  "character_end_source_lines": {
+    "860": "文",
+    "1673": "學",
+    "2895": "韓",
+    "3751": "退",
+    "4353": "之"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\下联\\01_文.json",
+      "sha256": "c9a88d7a7c5ae32cc880290ce44285c3e131b60a9e5fda900a7d8612ba24580a"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\下联\\02_學.json",
+      "sha256": "e304d5c29552c44e98bec6c7a7b0a162a24e80266ff44f08bfbd8f2b481c1633"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\下联\\03_韓.json",
+      "sha256": "42610eca0ed3e45f235f02db6ac7b7bf817d75bd5f60852509379eab8ea9bc4e"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\下联\\04_退.json",
+      "sha256": "da3771367a5ab3a390283e479aa514fd08abb25ea2b88f25fe7ec0622e3972cd"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\03_yuyouren_caoshu\\下联\\05_之.json",
+      "sha256": "1135e99ba0d39ca4882928942983d4977ffc0f5afc230bb2ae475f8080414adf"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "67b5f5e655295d1e88f82283527aba547041813741531dd626b52749ea17254e",
+  "validation": {
+    "commands": 4534,
+    "draw_segments": 4086,
+    "rail_segments": 208,
+    "path_length_mm": 5080.917,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -58.887,
+        58.887
+      ],
+      "Y": [
+        242.578,
+        357.422
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        520.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

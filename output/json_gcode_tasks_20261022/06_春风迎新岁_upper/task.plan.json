@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "task_id": "06_春风迎新岁_upper",
+  "text": "春风迎新岁",
+  "kind": "couplet_line",
+  "role": "upper",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 480.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 480.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "春",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -50.073,
+          50.073
+        ],
+        [
+          258.156,
+          341.843
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 0.0
+    },
+    {
+      "character": "风",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -48.676,
+          48.672
+        ],
+        [
+          254.346,
+          345.654
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 120.0
+    },
+    {
+      "character": "迎",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -39.543,
+          39.54
+        ],
+        [
+          254.308,
+          345.683
+        ]
+      ],
+      "strokes": 4,
+      "rail_e_mm": 240.0
+    },
+    {
+      "character": "新",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -52.05,
+          52.049
+        ],
+        [
+          265.664,
+          334.334
+        ]
+      ],
+      "strokes": 5,
+      "rail_e_mm": 360.0
+    },
+    {
+      "character": "岁",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -48.606,
+          48.609
+        ],
+        [
+          261.867,
+          338.133
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 480.0
+    }
+  ],
+  "character_end_source_lines": {
+    "1005": "春",
+    "1930": "风",
+    "2809": "迎",
+    "3804": "新",
+    "4682": "岁"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\output\\calligraphy_10_deepseek_astra\\06_春风迎新岁\\result.json",
+      "sha256": "f29b2d6aaa443e75eff2f4a71c4150f8be5bda7129f4362883370ebc1d487416"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "2bd3d02739c891683def58e421d2e43c7f1bb6cbbea1dbf6029fb1616d5907d8",
+  "validation": {
+    "commands": 4849,
+    "draw_segments": 4433,
+    "rail_segments": 192,
+    "path_length_mm": 4814.545,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -52.05,
+        52.049
+      ],
+      "Y": [
+        254.308,
+        345.683
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        480.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

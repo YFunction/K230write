@@ -1,0 +1,96 @@
+{
+  "default_provider": "openai",
+  "request": {
+    "style": "kaishu",
+    "rounds": 1,
+    "temperature": 0.2,
+    "max_tokens": 4096,
+    "timeout": 600,
+    "max_retries": 3,
+    "max_image_size": 2048
+  },
+  "providers": {
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o",
+      "api_key_env": "OPENAI_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": true,
+      "supports_vision": true
+    },
+    "zhipu": {
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4v-plus",
+      "api_key_env": "ZHIPU_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": true,
+      "supports_vision": true
+    },
+    "moonshot": {
+      "base_url": "https://api.moonshot.cn/v1",
+      "model": "moonshot-v1-8k-vision-preview",
+      "api_key_env": "MOONSHOT_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "qwen": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen-vl-max",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "siliconflow": {
+      "base_url": "https://api.siliconflow.cn/v1",
+      "model": "Qwen/Qwen2.5-VL-72B-Instruct",
+      "api_key_env": "SILICONFLOW_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "ollama": {
+      "base_url": "http://localhost:11434/v1",
+      "model": "llava",
+      "api_key_env": "",
+      "auth_scheme": "none",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "gemini": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "gemini-2.0-flash",
+      "api_key_env": "GEMINI_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "claude": {
+      "base_url": "https://api.anthropic.com/v1",
+      "model": "claude-3-5-sonnet-20241022",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true
+    },
+    "astra": {
+      "base_url": "https://www.micuapi.ai/v1",
+      "model": "gpt-6-astra",
+      "api_key_env": "MICUAPI_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true,
+      "max_tokens_param": "max_tokens"
+    },
+    "deepseek": {
+      "base_url": "https://api.deepseek.com/v1",
+      "model": "deepseek-v4-flash",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": false,
+      "max_tokens_param": "max_tokens"
+    }
+  }
+}

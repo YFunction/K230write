@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "task_id": "02_qigong_xingshu_上联",
+  "text": "与有肝胆人共事",
+  "kind": "couplet_line",
+  "role": "upper",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 720.0,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 720.0,
+  "rail_pitch_mm": 120.0,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "与",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -26.017,
+          26.019
+        ],
+        [
+          278.35,
+          321.656
+        ]
+      ],
+      "strokes": 3,
+      "rail_e_mm": 0.0
+    },
+    {
+      "character": "有",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -29.163,
+          29.163
+        ],
+        [
+          283.009,
+          316.991
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 120.0
+    },
+    {
+      "character": "肝",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -29.309,
+          29.307
+        ],
+        [
+          281.837,
+          318.163
+        ]
+      ],
+      "strokes": 7,
+      "rail_e_mm": 240.0
+    },
+    {
+      "character": "胆",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -29.298,
+          29.297
+        ],
+        [
+          283.008,
+          316.991
+        ]
+      ],
+      "strokes": 8,
+      "rail_e_mm": 360.0
+    },
+    {
+      "character": "人",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -22.281,
+          22.281
+        ],
+        [
+          276.856,
+          323.144
+        ]
+      ],
+      "strokes": 2,
+      "rail_e_mm": 480.0
+    },
+    {
+      "character": "共",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -23.731,
+          23.731
+        ],
+        [
+          275.976,
+          324.024
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 600.0
+    },
+    {
+      "character": "事",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -32.168,
+          32.169
+        ],
+        [
+          283.789,
+          316.212
+        ]
+      ],
+      "strokes": 6,
+      "rail_e_mm": 720.0
+    }
+  ],
+  "character_end_source_lines": {
+    "286": "与",
+    "730": "有",
+    "1215": "肝",
+    "1781": "胆",
+    "2002": "人",
+    "2365": "共",
+    "2797": "事"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\01_与.json",
+      "sha256": "b5d51d8fcefba7ba8eab7547c8526dcfdac559e44d01ce4875a4ae822c38b88a"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\02_有.json",
+      "sha256": "80a4bd8cd16581e357dc741014d751482f233efc5ccc27f308ae2149f6ba528d"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\03_肝.json",
+      "sha256": "fb3e4497ddf0a5308e507637dad61a26d5a36323a6e1b2186514487b33ce4daf"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\04_胆.json",
+      "sha256": "8f89fda143d73810dfb4ab7bfc13af61ce67d1181bf4ff378d74fd3b0be662d2"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\05_人.json",
+      "sha256": "ecd89095675a0aca02ed05366d2152ed276cd9cb798cc65731c22b33eba1792d"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\06_共.json",
+      "sha256": "799ba75c794533fe4702a5be58c6f012b61773f48050934a4bb8f7917e10cad2"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\02_qigong_xingshu\\上联\\07_事.json",
+      "sha256": "04a304d33e00490492a782fa8af55e91e636ae9b167b7c9c266cec120fb680c6"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "7b6c451b79a0f0184392190aa51248e95e692958fbc0e4d4bb1279c83cfcc112",
+  "validation": {
+    "commands": 3045,
+    "draw_segments": 2427,
+    "rail_segments": 288,
+    "path_length_mm": 4863.068,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -32.168,
+        32.169
+      ],
+      "Y": [
+        275.976,
+        324.024
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        720.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}

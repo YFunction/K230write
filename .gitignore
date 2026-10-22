@@ -1,0 +1,37 @@
+# Secrets and machine-specific credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+**/model_keys.json
+**/credentials.json
+**/secrets.json
+
+# Generated runtime state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+**/data/jobs/
+**/data/keypoint_cache/
+**/manual_sim/state.json
+**/manual_sim/work_height.json
+
+# Local packages, upstream checkouts, and generated archives
+research/Gwrite_upstream/
+writeapi/vendor/
+writeapi_deploy/_web_test_runtime/
+writeapi_deploy/_web_test_*/
+*.zip
+*.tgz
+*.tar.gz
+
+# Local tool and editor state
+.idea/
+.vscode/
+.DS_Store

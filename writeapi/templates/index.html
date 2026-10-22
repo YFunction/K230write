@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>书法笔迹提取 · K230</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="eyebrow">K230 · 书法笔迹提取</div>
+      <h1>从字迹到轨迹</h1>
+      <p>输入汉字直接渲染，或上传图片 → DeepSeek 设计提示词 → Astra 提取笔画 → 插值补点 → GCode。</p>
+    </header>
+
+    <section class="panel manual-panel" aria-labelledby="manual-title">
+      <div class="result-head"><h2 id="manual-title">机械臂手动控制</h2><span class="badge">仿真模式</span></div>
+      <p class="hint">当前仅在 K230 上计算和保存模拟坐标，不打开串口，也不会驱动 DexArm。工作 Z 由你设定的零平面计算。</p>
+      <p id="manual-message" class="manual-message" role="status" aria-live="polite">正在读取仿真状态…</p>
+      <div class="manual-readouts" aria-label="仿真坐标">
+        <div><span>X</span><strong id="manual-x">—</strong><small>设备 mm</small></div>
+        <div><span>Y</span><strong id="manual-y">—</strong><small>设备 mm</small></div>
+        <div><span>Z</span><strong id="manual-z">—</strong><small>设备 mm</small></div>
+        <div><span>工作 Z</span><strong id="manual-work-z">—</strong><small>mm</small></div>
+      </div>
+      <p class="hint" id="manual-zero-info">工作零点：未设置</p>
+      <div class="manual-layout">
+        <div class="manual-block">
+          <h3>速度与点动</h3>
+          <form id="manual-settings" class="manual-settings">
+            <label>速度（mm/min）<input id="manual-speed" type="number" min="1" max="6000" step="1" value="600" required></label>
+            <label>步长（mm）<input id="manual-step" type="number" min="0.1" max="20" step="0.1" value="1" required></label>
+            <button type="submit">应用设置</button>
+          </form>
+          <div class="manual-jog" aria-label="坐标点动">
+            <div><b>X</b><button type="button" data-jog-axis="x" data-jog-direction="-1">− X</button><button type="button" data-jog-axis="x" data-jog-direction="1">+ X</button></div>
+            <div><b>Y</b><button type="button" data-jog-axis="y" data-jog-direction="-1">− Y</button><button type="button" data-jog-axis="y" data-jog-direction="1">+ Y</button></div>
+            <div><b>Z</b><button type="button" data-jog-axis="z" data-jog-direction="-1">− Z</button><button type="button" data-jog-axis="z" data-jog-direction="1">+ Z</button></div>
+          </div>
+        </div>
+        <div class="manual-block">
+          <h3>目标位置与工作平面</h3>
+          <div class="manual-targets">
+            <label>目标 X（设备 mm）<input id="manual-target-x" type="number" step="0.1"></label>
+            <label>目标 Y（设备 mm）<input id="manual-target-y" type="number" step="0.1"></label>
+            <label>目标 Z（工作 mm）<input id="manual-target-z" type="number" step="0.1"></label>
+          </div>
+          <div class="manual-actions">
+            <button type="button" data-axis="x">移动 X</button>
+            <button type="button" data-axis="y">移动 Y</button>
+            <button type="button" data-axis="z">移动工作 Z</button>
+            <button type="button" id="manual-goto">移动到 XYZ</button>
+          </div>
+          <div class="manual-actions manual-zero-actions">
+            <button type="button" id="manual-zero">设当前位置为工作 Z=0</button>
+            <button type="button" id="manual-load-zero">加载已保存零点</button>
+            <button type="button" id="manual-clear-zero">清除零点</button>
+            <button type="button" id="manual-home">仿真回 HOME</button>
+            <button type="button" id="manual-refresh">刷新状态</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>新建任务</h2>
+      <form id="job-form">
+        <div class="grid">
+          <label>汉字<input name="char" maxlength="1" placeholder="永" required></label>
+          <label>书体<select name="script"><option value="kaishu">楷书</option><option value="caoshu">草书</option></select></label>
+          <label>GCode 坐标<select name="gcode"><option value="arc">机械臂弧形工作区</option><option value="cartesian">直角工作区</option></select></label>
+          <label>插值步长（mm）<input name="step_mm" type="number" min="0.05" max="5" step="0.05" value="0.5" required></label>
+        </div>
+        <div class="input-modes" role="group" aria-label="输入方式">
+          <label><input type="radio" name="input_mode" value="render" checked> 汉字直接渲染</label>
+          <label><input type="radio" name="input_mode" value="upload"> 上传现有图片</label>
+        </div>
+        <div id="render-zone" class="render-zone">
+          <label>渲染字体
+            <select id="font" name="font">
+              <option value="regular">文泉驿字形</option>
+              <option value="caoshu">端宁草书（原项目字体）</option>
+            </select>
+          </label>
+          <button id="render-button" type="button">直接渲染预览</button>
+          <img id="render-preview" alt="字体直接渲染预览" hidden>
+          <p class="hint">填写上方“汉字”后点击预览。提交任务时会在 K230 上生成同一张 512×512 白底黑字图片。</p>
+        </div>
+        <label class="file-zone" id="upload-zone" for="image" hidden>
+          <img id="upload-preview" alt="待上传图片" hidden>
+          <span id="file-hint">选择书法图片</span>
+          <small>黑字白底；PNG、JPG 等格式；最大 8 MB</small>
+          <input id="image" name="image" type="file" accept="image/*">
+        </label>
+        <label class="prompt-label" for="prompt">给 DeepSeek 的原始提示词 / 额外要求</label>
+        <textarea id="prompt" name="prompt" maxlength="20000" rows="5" placeholder="例如：重点保留起笔和收笔的提按变化；第三笔转折处增加关键点。"></textarea>
+        <p class="hint">填写在这里的内容会由 DeepSeek 扩写为完整分析提示词，再作为 Astra 的 System Prompt。留空时使用通用要求。生成后的完整提示词显示在下方第②阶段。</p>
+        <button id="submit" type="submit">运行完整流程</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="result-head"><h2>运行进度</h2><span id="state" class="badge">等待任务</span></div>
+      <p id="message" aria-live="polite">提交后会持续更新各阶段与控制台输出。</p>
+      <div id="files" class="files"></div>
+    </section>
+
+    <section class="stages" aria-label="处理阶段">
+      <article class="panel stage">
+        <h2>① 输入图片</h2><p>提交给视觉模型的原图。</p>
+        <img id="input-image" alt="输入图片" hidden>
+      </article>
+      <article class="panel stage">
+        <h2>② DeepSeek 提示词</h2><p>上方的原始要求经 DeepSeek 扩写后，传给 Astra 的完整 System Prompt。<span id="prompt-source"></span></p>
+        <pre id="generated-prompt" class="text-view">等待 DeepSeek…</pre>
+        <details><summary>查看本次提交给 DeepSeek 的原始要求</summary><pre id="submitted-prompt" class="text-view">等待任务…</pre></details>
+      </article>
+      <article class="panel stage">
+        <h2>③ Astra 原始笔画</h2><p>红点为模型返回的稀疏关键点；下方可展开完整 JSON。</p>
+        <img id="raw-image" alt="原始关键点" hidden>
+        <details><summary>查看完整 JSON</summary><pre id="result-json" class="text-view">等待分析…</pre></details>
+      </article>
+      <article class="panel stage">
+        <h2>④ 插值补点</h2><p>C2 贝塞尔插值与均匀弧长重采样后的笔迹预览。</p>
+        <img id="smooth-image" alt="插值后的笔迹" hidden>
+      </article>
+      <article class="panel stage">
+        <h2>⑤ 最终 GCode</h2><p>按实际 GCode 解析出的工作区轨迹；红点为各笔起点。</p>
+        <img id="path-image" alt="最终 GCode 轨迹" hidden>
+        <details><summary>查看完整 GCode</summary><pre id="result-gcode" class="text-view">等待生成…</pre></details>
+      </article>
+      <article class="panel stage wide">
+        <h2>原图与重建对比</h2>
+        <img id="comparison" alt="原图与重建对比" hidden>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="result-head"><h2>运行控制台</h2><span id="log-status">等待任务</span></div>
+      <pre id="console" class="console" role="log" aria-live="polite">提交任务后实时显示 run.py 的标准输出和错误信息。</pre>
+    </section>
+    <footer>手动控制区仅运行坐标仿真，不会向机械臂发送运动指令。图像、提示词和运行记录保存在 K230 的任务目录。</footer>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const form = $('job-form'), input = $('image'), submit = $('submit');
+    const renderButton = $('render-button');
+    const names = {queued: '排队中', running: '运行中', done: '已完成', error: '失败'};
+    const images = {'input.png': 'input-image', 'result_raw.png': 'raw-image',
+      'result_smooth.png': 'smooth-image', 'result_path.png': 'path-image',
+      'result_compare.png': 'comparison'};
+    const texts = {'user_prompt.txt': 'submitted-prompt', 'result_prompt.txt': 'generated-prompt', 'result.json': 'result-json',
+      'result.gcode': 'result-gcode'};
+    let currentId = null, timer = null;
+    const loaded = new Set();
+
+    function selectedMode() {
+      return form.querySelector('input[name="input_mode"]:checked').value;
+    }
+    function syncInputMode() {
+      const upload = selectedMode() === 'upload';
+      $('upload-zone').hidden = !upload;
+      $('render-zone').hidden = upload;
+      input.required = upload;
+    }
+    form.querySelectorAll('input[name="input_mode"]').forEach(radio =>
+      radio.addEventListener('change', syncInputMode));
+    syncInputMode();
+    const clearRenderPreview = () => { $('render-preview').hidden = true; };
+    form.querySelector('input[name="char"]').addEventListener('input', clearRenderPreview);
+    $('font').addEventListener('change', clearRenderPreview);
+    form.querySelector('select[name="script"]').addEventListener('change', event => {
+      $('font').value = event.target.value === 'caoshu' ? 'caoshu' : 'regular';
+      clearRenderPreview();
+    });
+
+    renderButton.addEventListener('click', async () => {
+      renderButton.disabled = true;
+      renderButton.textContent = '正在渲染…';
+      try {
+        const response = await fetch('/api/render', {method: 'POST', body: new FormData(form)});
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || '渲染失败');
+        }
+        const url = URL.createObjectURL(await response.blob());
+        $('render-preview').src = url;
+        $('render-preview').hidden = false;
+      } catch (error) {
+        $('message').textContent = error.message;
+      } finally {
+        renderButton.disabled = false;
+        renderButton.textContent = '直接渲染预览';
+      }
+    });
+
+    input.addEventListener('change', () => {
+      if (!input.files[0]) return;
+      $('upload-preview').src = URL.createObjectURL(input.files[0]);
+      $('upload-preview').hidden = false;
+      $('file-hint').textContent = input.files[0].name;
+    });
+
+    async function showFile(file) {
+      if (loaded.has(file.name)) return;
+      if (images[file.name]) {
+        const element = $(images[file.name]);
+        element.src = file.url;
+        element.hidden = false;
+        loaded.add(file.name);
+      } else if (texts[file.name]) {
+        try {
+          const response = await fetch(file.url, {cache: 'no-store'});
+          if (!response.ok) return;
+          const body = await response.text();
+          $(texts[file.name]).textContent = file.name === 'user_prompt.txt' && !body.trim()
+            ? '未填写；DeepSeek 使用通用要求。' : body;
+          if (file.name === 'result.json') {
+            try {
+              const source = JSON.parse(body).metadata?.prompt_source;
+              if (source) $('prompt-source').textContent = `实际来源：${source}。`;
+            } catch (_) {}
+          }
+          loaded.add(file.name);
+        } catch (_) {}
+      }
+    }
+
+    async function watch(id) {
+      if (id !== currentId) return;
+      try {
+        const [response, logResponse] = await Promise.all([
+          fetch(`/api/jobs/${id}`, {cache: 'no-store'}),
+          fetch(`/api/jobs/${id}/log`, {cache: 'no-store'})
+        ]);
+        if (response.status === 404) {
+          localStorage.removeItem('writeapi-current-job');
+          history.replaceState(null, '', '/');
+          currentId = null;
+          $('message').textContent = '上次任务状态已随服务重启清空；已生成文件仍保存在 K230 的任务目录。';
+          $('state').textContent = '等待任务';
+          submit.disabled = false;
+          return;
+        }
+        if (!response.ok) throw new Error(`任务状态 HTTP ${response.status}`);
+        const job = await response.json();
+        $('state').textContent = names[job.state] || job.state;
+        $('state').dataset.state = job.state;
+        $('message').textContent = job.error || (job.state === 'done'
+          ? '所有阶段已完成，可查看可视化和下载文件。'
+          : job.state === 'queued' ? '等待上一任务完成…' : '处理中，控制台和阶段结果会继续更新…');
+        const log = logResponse.ok ? await logResponse.json() : {text: '暂时无法读取控制台输出'};
+        const consoleView = $('console');
+        const nearBottom = consoleView.scrollTop + consoleView.clientHeight >= consoleView.scrollHeight - 50;
+        consoleView.textContent = (log.truncated ? '[较早日志已截断]\n' : '') + log.text;
+        if (nearBottom) consoleView.scrollTop = consoleView.scrollHeight;
+        $('log-status').textContent = job.state === 'done' ? '已完成' : '实时更新';
+        const files = job.files || [];
+        $('files').replaceChildren(...files.filter(file => file.name !== 'input.png')
+          .map(file => {
+            const link = document.createElement('a');
+            link.href = file.url;
+            link.textContent = file.name;
+            link.download = file.name;
+            return link;
+          }));
+        await Promise.all(files.map(showFile));
+        if (job.state === 'done' || job.state === 'error') {
+          submit.disabled = false;
+        } else {
+          timer = setTimeout(() => watch(id), 1500);
+        }
+      } catch (error) {
+        $('message').textContent = `暂时无法读取进度：${error.message}；正在重试…`;
+        timer = setTimeout(() => watch(id), 4000);
+      }
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      clearTimeout(timer);
+      currentId = null;
+      loaded.clear();
+      submit.disabled = true;
+      $('state').textContent = '提交中';
+      $('message').textContent = '正在上传图片…';
+      $('files').replaceChildren();
+      $('console').textContent = '等待板上程序启动…';
+      for (const id of Object.values(images)) $(id).hidden = true;
+      for (const id of Object.values(texts)) $(id).textContent = '等待该阶段…';
+      $('prompt-source').textContent = '';
+      try {
+        const response = await fetch('/api/jobs', {method: 'POST', body: new FormData(form)});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || '提交失败');
+        currentId = data.id;
+        localStorage.setItem('writeapi-current-job', data.id);
+        history.replaceState(null, '', `/?job=${data.id}`);
+        watch(data.id);
+      } catch (error) {
+        $('state').textContent = '失败';
+        $('state').dataset.state = 'error';
+        $('message').textContent = error.message;
+        submit.disabled = false;
+      }
+    });
+
+    const priorId = new URLSearchParams(location.search).get('job')
+      || localStorage.getItem('writeapi-current-job');
+    if (priorId && /^[0-9a-f]{32}$/.test(priorId)) {
+      currentId = priorId;
+      $('message').textContent = '正在恢复上次任务…';
+      watch(priorId);
+    }
+  </script>
+  <script src="/static/manual.js"></script>
+</body>
+</html>

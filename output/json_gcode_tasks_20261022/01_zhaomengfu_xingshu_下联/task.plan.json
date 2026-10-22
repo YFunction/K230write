@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "task_id": "01_zhaomengfu_xingshu_下联",
+  "text": "春滿乾坤福滿門",
+  "kind": "couplet_line",
+  "role": "lower",
+  "coordinate_system": "paper_zero",
+  "paper_z": 0.0,
+  "workspace": "batch_couplet",
+  "initial_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "final_work_xyze": [
+    0,
+    300,
+    16.0,
+    0
+  ],
+  "rail_origin_work_mm": 0,
+  "rail_required_travel_mm": 810,
+  "rail_hardware_total_assumed": false,
+  "requires_calibrated_device_span_mm": 810,
+  "rail_pitch_mm": 135,
+  "rail_direction_for_top_to_bottom": "E increasing; based on previous site confirmation",
+  "pen_lift_mm": 16.0,
+  "return_to_origin": true,
+  "return_method": "bounded G1 E0, not automatic end-stop homing",
+  "characters": [
+    {
+      "character": "春",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -59.18,
+          59.179
+        ],
+        [
+          246.68,
+          353.32
+        ]
+      ],
+      "strokes": 9,
+      "rail_e_mm": 0
+    },
+    {
+      "character": "滿",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 3.224
+      },
+      "local_xy_bounds_mm": [
+        [
+          -52.911,
+          52.904
+        ],
+        [
+          244.728,
+          361.721
+        ]
+      ],
+      "strokes": 9,
+      "rail_e_mm": 135
+    },
+    {
+      "character": "乾",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -49.638,
+          49.638
+        ],
+        [
+          241.409,
+          358.594
+        ]
+      ],
+      "strokes": 10,
+      "rail_e_mm": 270
+    },
+    {
+      "character": "坤",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.887,
+          58.887
+        ],
+        [
+          243.995,
+          356.017
+        ]
+      ],
+      "strokes": 8,
+      "rail_e_mm": 405
+    },
+    {
+      "character": "福",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 1.2312
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.65,
+          58.513
+        ],
+        [
+          244.103,
+          358.361
+        ]
+      ],
+      "strokes": 10,
+      "rail_e_mm": 540
+    },
+    {
+      "character": "滿",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 2.1529
+      },
+      "local_xy_bounds_mm": [
+        [
+          -58.875,
+          58.886
+        ],
+        [
+          244.972,
+          359.336
+        ]
+      ],
+      "strokes": 9,
+      "rail_e_mm": 675
+    },
+    {
+      "character": "門",
+      "fit": {
+        "reference_cell_mm": 150.0,
+        "rotation_ccw_deg": -90,
+        "center_y_shift_mm": 0.0
+      },
+      "local_xy_bounds_mm": [
+        [
+          -57.357,
+          57.359
+        ],
+        [
+          243.411,
+          356.59
+        ]
+      ],
+      "strokes": 8,
+      "rail_e_mm": 810
+    }
+  ],
+  "character_end_source_lines": {
+    "1060": "春",
+    "2557": "滿",
+    "3624": "乾",
+    "4712": "坤",
+    "6178": "福",
+    "7493": "滿",
+    "8590": "門"
+  },
+  "sources": [
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\01_春.json",
+      "sha256": "42fa5d39997f89410b91a91e46dff3e7923309ae145d9014b21ecaacfe25f368"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\02_滿.json",
+      "sha256": "f7af86005483fac1441484fd375eae4558d6f728c02d2689723429a20b261a78"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\03_乾.json",
+      "sha256": "f46195402ff5f17fb86a67b38ed83551a37dbf0e4b3fe5229ce33eeb90c20da9"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\04_坤.json",
+      "sha256": "deb91758ea66e47013db830c5663f51dfaffe8f36fcd1bad49c674fe3ba9358b"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\05_福.json",
+      "sha256": "9ac2d504a16bbd72d0b062c73061f7e1db8902aaa475fc0f90b3977b2b771765"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\06_滿.json",
+      "sha256": "b5f76e2ce9d4b3dea0771019c6a3b2c40ee71a564ba06ae7353babcbf0550c5c"
+    },
+    {
+      "file": "D:\\K230\\character\\trajectories\\01_zhaomengfu_xingshu\\下联\\07_門.json",
+      "sha256": "f230988cc2bbb918e4a450ac10aa99fd64417f6c3ecbe76af029a1eb6ce2d7fd"
+    }
+  ],
+  "gcode_file": "task.gcode",
+  "gcode_sha256": "449ba30d4e6c3e6822548ed78e215fc78c452869521b2033c934de0fbfad9eff",
+  "validation": {
+    "commands": 8846,
+    "draw_segments": 8071,
+    "rail_segments": 324,
+    "path_length_mm": 10537.612,
+    "final_xyze": [
+      0.0,
+      300.0,
+      16.0,
+      0.0
+    ],
+    "bounds": {
+      "X": [
+        -59.18,
+        59.179
+      ],
+      "Y": [
+        241.409,
+        361.721
+      ],
+      "Z": [
+        0.0,
+        16.0
+      ],
+      "E": [
+        0.0,
+        810.0
+      ]
+    }
+  },
+  "generation_settings": {
+    "cell_mm": 150.0,
+    "pitch_mm": 120.0,
+    "gap_mm": 15.0,
+    "lift_mm": 16.0,
+    "rail_span_mm": 1000.0,
+    "rail_step_mm": 10.0,
+    "draw_feed": 3000,
+    "travel_feed": 6000,
+    "rail_feed": 1200
+  }
+}
