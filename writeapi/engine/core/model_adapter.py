@@ -68,6 +68,7 @@ class ProviderConfig:
     json_mode: bool = False      # 是否发送 response_format=json_object
     supports_vision: bool = True
     max_tokens_param: str = "max_tokens"  # 部分推理模型需改为 max_completion_tokens
+    send_temperature: bool = True  # 部分推理模型不接受自定义 temperature
     extra_headers: Dict[str, str] = field(default_factory=dict)
 
     @classmethod
@@ -82,6 +83,7 @@ class ProviderConfig:
             "json_mode",
             "supports_vision",
             "max_tokens_param",
+            "send_temperature",
             "extra_headers",
         }
         kwargs = {k: v for k, v in data.items() if k in allowed}
@@ -222,8 +224,9 @@ class ModelAdapter:
         payload: Dict[str, Any] = {
             "model": model,
             "messages": messages,
-            "temperature": temp,
         }
+        if provider.send_temperature:
+            payload["temperature"] = temp
         if max_tok:
             payload[provider.max_tokens_param] = max_tok
         if tools:
@@ -296,8 +299,9 @@ class ModelAdapter:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_content},
             ],
-            "temperature": temperature,
         }
+        if provider.send_temperature:
+            payload["temperature"] = temperature
         if max_tokens:
             payload[provider.max_tokens_param] = max_tokens
         # json_object 模式：仅 OpenAI 等少数供应商稳定支持，按配置开关

@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,8 @@ from typing import Any
 CACHE_ROOT = Path(__file__).resolve().parents[2] / "data" / "keypoint_cache"
 CACHE_VERSION = 1
 POINT_FIELDS = ("x", "y", "z", "v")
+CACHE_FILE = re.compile(r"[0-9a-f]{64}/[0-9a-f]{20}\.json")
+CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af]")
 
 
 def cache_path(image: Path, *, char: str, script: str, provider: str,
@@ -83,7 +86,7 @@ def _valid(characters: Any) -> bool:
                     if any(not math.isfinite(float(point[key])) or
                            not 0 <= float(point[key]) <= 1 for key in POINT_FIELDS):
                         return False
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     return False
                 count += 1
     return count > 0
@@ -95,6 +98,45 @@ def load_keypoints(path: Path) -> list[dict] | None:
     except (FileNotFoundError, OSError, ValueError):
         return None
     return characters if _valid(characters) else None
+
+
+def cache_inventory() -> dict:
+    """Describe saved keypoints without returning their coordinates or prompts."""
+    entries = []
+    invalid = 0
+    for path in CACHE_ROOT.glob("*/*.json"):
+        if not CACHE_FILE.fullmatch(path.relative_to(CACHE_ROOT).as_posix()):
+            continue
+        characters = load_keypoints(path)
+        try:
+            metadata = path.stat()
+        except OSError:
+            continue
+        if characters is None:
+            invalid += 1
+            continue
+        labels = [str(character.get("char") or character.get("character") or "")
+                  for character in characters]
+        # Some model responses repeat the complete phrase in every record.
+        if labels and len(labels[0]) > 1 and all(label == labels[0] for label in labels):
+            labels = labels[:1]
+        text = "".join(labels)
+        entries.append({
+            "text": text,
+            "glyphs": list(dict.fromkeys(CJK.findall(text))),
+            "image_sha256": path.parent.name,
+            "settings_hash": path.stem,
+            "stroke_count": sum(len(character["strokes"]) for character in characters),
+            "bytes": metadata.st_size,
+            "updated_at": metadata.st_mtime,
+        })
+    entries.sort(key=lambda entry: entry["updated_at"], reverse=True)
+    return {
+        "entries": entries,
+        "glyphs": sorted({glyph for entry in entries for glyph in entry["glyphs"]}),
+        "invalid_count": invalid,
+        "bytes": sum(entry["bytes"] for entry in entries),
+    }
 
 
 def save_keypoints(path: Path, result: dict) -> None:

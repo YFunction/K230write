@@ -7,7 +7,13 @@
 *.py text eol=lf
 *.c text eol=lf
 *.cpp text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
 *.bin binary
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

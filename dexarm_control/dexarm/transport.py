@@ -62,13 +62,15 @@ class SerialTransport:
         self._lines = deque()
         self._desynced = False
         self._lock = threading.RLock()
+        self._write_lock = threading.Lock()
+        self._interrupted = threading.Event()
 
     def _log(self, msg: str):
         if self.logger is not None:
             self.logger(msg)
 
     def open(self):
-        with self._lock:
+        with self._lock, self._write_lock:
             if self._ser is not None:
                 if self.is_open and not self._desynced:
                     return self._ser
@@ -90,7 +92,7 @@ class SerialTransport:
             return self._ser
 
     def close(self):
-        with self._lock:
+        with self._lock, self._write_lock:
             try:
                 if self._ser is not None:
                     self._ser.close()
@@ -99,6 +101,7 @@ class SerialTransport:
                 self._rx.clear()
                 self._lines.clear()
                 self._desynced = False
+                self._interrupted.clear()
 
     @property
     def is_open(self) -> bool:
@@ -130,6 +133,8 @@ class SerialTransport:
 
     def _read_line(self, deadline: float) -> Optional[str]:
         while time.monotonic() < deadline:
+            if self._interrupted.is_set():
+                raise TransportError("motion interrupted; reconnect and query position")
             if self._lines:
                 return self._lines.popleft()
             # G-code acknowledgements are short, newline-terminated messages.
@@ -144,8 +149,20 @@ class SerialTransport:
     def _ensure_ready(self):
         if not self.is_open:
             raise TransportError("serial port not open")
-        if self._desynced:
+        if self._desynced or self._interrupted.is_set():
             raise TransportError("session out of sync; close and reconnect, then query state")
+
+    def request_quickstop(self) -> bool:
+        """Send M410 on the existing port, even while a transaction awaits an ACK."""
+        with self._write_lock:
+            if not self.is_open or self._interrupted.is_set():
+                return False
+            self._interrupted.set()
+            payload = b"M410\r\n"
+            if self._ser.write(payload) != len(payload):
+                raise TransportError("incomplete M410 write")
+            self._log("TX: M410 (out-of-band, unconfirmed)")
+            return True
 
     def transact(self, command: str, timeout_s: float = 5.0) -> Response:
         with self._lock:
@@ -163,22 +180,27 @@ class SerialTransport:
 
             payload = encoded + b"\r\n"
             response = Response(command=command)
-            self._log("TX: %s" % command)
             try:
-                written = self._ser.write(payload)
-                if written != len(payload):
-                    self._desynced = True
-                    raise TransportError("short write: %d/%d bytes" % (written, len(payload)))
-                self._ser.flush()
+                with self._write_lock:
+                    self._ensure_ready()
+                    self._log("TX: %s" % command)
+                    written = self._ser.write(payload)
+                    if written != len(payload):
+                        self._desynced = True
+                        raise TransportError("short write: %d/%d bytes" % (written, len(payload)))
+                    self._ser.flush()
                 deadline = time.monotonic() + timeout_s
                 while True:
                     line = self._read_line(deadline)
                     if line is None:
                         response.timed_out = True
                         self._desynced = True
+                        partial = self._rx.decode("utf-8", "replace")[:160]
+                        self._log("TIMEOUT: no final ok; partial_bytes=%d partial=%r" %
+                                  (len(self._rx), partial))
                         raise TimeoutError_(
-                            "no final ok within %.1fs for %r; received: %s" %
-                            (timeout_s, command, response.text[:500]))
+                            "no final ok within %.1fs for %r; received: %s; partial_bytes=%d partial=%r" %
+                            (timeout_s, command, response.text[:500], len(self._rx), partial))
                     response.lines.append(line)
                     self._log("RX: %s" % line)
                     if _BAD.match(line.strip()):
@@ -196,7 +218,7 @@ class SerialTransport:
 
     def send_raw(self, data: bytes):
         """发送紧急或特殊字节后失去事务同步；只供显式恢复流程使用。"""
-        with self._lock:
+        with self._lock, self._write_lock:
             if not self.is_open:
                 raise TransportError("serial port not open")
             self._desynced = True

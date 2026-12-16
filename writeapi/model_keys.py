@@ -1,4 +1,4 @@
-"""Private, per-user API key storage for the local WSL web service."""
+"""Private, per-user API key storage for the local web service."""
 
 from __future__ import annotations
 
@@ -17,6 +17,20 @@ ENGINE_ENV_FILE = ROOT / "engine" / ".env"
 KEY_NAMES = {
     "micuapi": "MICUAPI_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "zhipu": "ZHIPU_API_KEY",
+    "moonshot": "MOONSHOT_API_KEY",
+    "qwen": "DASHSCOPE_API_KEY",
+    "siliconflow": "SILICONFLOW_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+    "routerteam": "ROUTERTEAM_API_KEY",
+}
+VISION_PROVIDERS = ("astra", "routerteam", "openai", "gemini", "qwen", "zhipu", "siliconflow", "moonshot")
+PROVIDER_KEY_NAMES = {"astra": "micuapi", **{name: name for name in KEY_NAMES if name != "micuapi"}}
+PROVIDER_LABELS = {
+    "astra": "MicuAPI", "routerteam": "RouterTeam · GPT Astra", "openai": "OpenAI", "gemini": "Gemini",
+    "qwen": "通义千问", "zhipu": "智谱", "siliconflow": "硅基流动",
+    "moonshot": "Moonshot", "deepseek": "DeepSeek",
 }
 _lock = threading.RLock()
 
@@ -40,11 +54,15 @@ def load_keys() -> dict[str, str]:
         return _read()
 
 
-def key_status() -> dict[str, bool]:
-    keys = load_keys()
+def configured_keys(saved: dict[str, str]) -> dict[str, str]:
     existing = dotenv_values(ENGINE_ENV_FILE) if ENGINE_ENV_FILE.is_file() else {}
-    return {name: bool(keys.get(env) or os.environ.get(env) or existing.get(env))
-            for name, env in KEY_NAMES.items()}
+    return {env: key for env in KEY_NAMES.values()
+            if (key := saved.get(env) or os.environ.get(env) or existing.get(env))}
+
+
+def key_status() -> dict[str, bool]:
+    keys = configured_keys(load_keys())
+    return {name: env in keys for name, env in KEY_NAMES.items()}
 
 
 def save_keys(values: dict[str, str]) -> dict[str, bool]:

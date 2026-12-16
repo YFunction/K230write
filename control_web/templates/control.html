@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <title>HEXBOT 书写控制</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='control.css') }}">
+</head>
+<body>
+{% if login %}
+  <main class="shell login">
+    <h1>HEXBOT 书写控制</h1>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="token">控制密码</label>
+      <input id="token" name="token" type="password" required autocomplete="current-password" autofocus>
+      {% if failed %}<p role="alert">密码有误，请重试。</p>{% endif %}
+      <button class="primary" type="submit">进入控制台</button>
+    </form>
+  </main>
+{% else %}
+  <main class="shell">
+    <header>
+      <div>
+        <h1>HEXBOT 书写控制</h1>
+        <p id="connection">读取控制状态…</p>
+      </div>
+      <div class="row header-actions{% if pc %} pc-actions{% endif %}">
+        {% if not pc %}<button class="model-link" id="header-models" type="button">模型管理</button>{% endif %}
+        <button class="mobile-developer" id="mobile-developer" type="button">调试</button>
+        <button class="stop" id="stop" type="button" disabled>停止</button>
+      </div>
+    </header>
+
+    {% if pc %}
+    <section class="panel" aria-labelledby="port-heading">
+      <h2 id="port-heading">机械臂串口</h2>
+      <form id="port-form" class="row port-form">
+        <input id="port-input" type="text" list="port-options" aria-label="COM 端口"
+               placeholder="选择或输入 COM 口" maxlength="8" spellcheck="false" required disabled>
+        <datalist id="port-options"></datalist>
+        <button id="port-refresh" type="button" disabled>刷新串口</button>
+        <button class="primary" id="port-apply" type="submit" disabled>使用串口</button>
+      </form>
+      <p id="port-hint" class="hint" role="status"></p>
+    </section>
+    {% endif %}
+
+    <div class="workspace">
+    <section class="panel adjustment" aria-labelledby="adjust-heading">
+      <div class="between">
+        <h2 id="adjust-heading">纸面与归位</h2>
+        <button id="read" type="button" disabled>读取位置</button>
+      </div>
+      <dl class="positions">
+        <div><dt>设备 Z</dt><dd id="position-z">—</dd></div>
+        <div><dt>滑轨 E</dt><dd id="position-e">—</dd></div>
+        <div><dt>纸面 Z0</dt><dd id="paper">待设</dd></div>
+      </dl>
+      <div class="adjust-controls">
+        <label for="step">点动步长
+        <select id="step">
+          <option value="0.1">0.1 mm</option><option value="0.5" selected>0.5 mm</option>
+          <option value="1">1 mm</option><option value="5">5 mm</option>
+          <option value="10">10 mm</option><option value="20">20 mm</option>
+        </select></label>
+        <label for="speed">移动速度
+        <select id="speed" aria-label="移动速度档位">
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4" selected>4</option>
+          <option value="5">5</option>
+        </select></label>
+      </div>
+      <div class="axes">
+        <button type="button" data-axis="z" data-direction="-1" disabled>Z− 降低</button>
+        <button type="button" data-axis="z" data-direction="1" disabled>Z＋ 抬高</button>
+        <button type="button" data-axis="e" data-direction="-1" disabled>E− 左移</button>
+        <button type="button" data-axis="e" data-direction="1" disabled>E＋ 右移</button>
+      </div>
+      <div class="row bottom">
+        <button class="primary" id="zero" type="button" disabled>设置纸面 Z0</button>
+        <button id="home" type="button" disabled>机械臂归位</button>
+      </div>
+      <p class="hint" id="adjust-hint">读取位置后，微调笔尖直到刚好接触纸面。</p>
+    </section>
+
+    <section class="panel handwriting" aria-labelledby="task-heading">
+      <div class="between">
+        <h2 id="task-heading">选择书法</h2>
+        <div class="categories" id="categories" role="group" aria-label="书法分类" hidden>
+          <button data-kind="single" type="button" aria-pressed="true">单字</button>
+          <button data-kind="phrase" type="button" aria-pressed="false">词语</button>
+          <button data-kind="couplet" type="button" aria-pressed="false">对联</button>
+          {% if not pc %}<button data-kind="custom" type="button" aria-pressed="false" hidden>自定义</button>{% endif %}
+          {% if samples %}<button data-kind="sample" type="button" aria-pressed="false">样张</button>{% endif %}
+        </div>
+      </div>
+      <div class="candidates" id="candidates" role="group" aria-label="可写的书法"></div>
+      {% if samples %}
+      <div class="candidates samples" id="sample-candidates" role="group" aria-label="书法样张" hidden>
+        {% for sample in samples %}
+        {% set image_url = url_for('sample_image', sample_id=sample.id) %}
+        <button type="button" data-sample="{{ sample.id }}" data-preview="{{ image_url }}" aria-pressed="false">
+          <img src="{{ image_url }}" alt="" loading="lazy">
+          <span>{{ sample.text }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <img class="preview" id="preview" alt="" hidden>
+      <p id="task-hint" class="hint">正在读取可选书法…</p>
+      <button class="primary write" id="write" type="button" disabled>开始书写</button>
+      {% if not pc %}<button class="custom-open" id="custom-open" type="button">自定义书写内容</button>{% endif %}
+    </section>
+    </div>
+
+    <p id="status" role="status"></p>
+    <progress id="progress" aria-label="书写进度" hidden></progress>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button value="cancel" autofocus>取消</button>
+        <button class="primary" value="confirm">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  {% if not pc %}
+  <dialog id="custom-writing" aria-labelledby="custom-title">
+    <div class="between">
+      <h2 id="custom-title">自定义书写</h2>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </div>
+    <div class="between model-heading"><strong>已保存模型</strong><button id="custom-configure" type="button">添加或管理模型</button></div>
+    <ul id="custom-model-list" class="model-list"></ul>
+    <form id="custom-form">
+      <label for="custom-text">书写内容</label>
+      <input id="custom-text" name="text" maxlength="8" placeholder="输入 1 至 8 个汉字" autocomplete="off" required>
+      <label for="custom-provider">书写轨迹模型</label>
+      <select id="custom-provider" name="vision_model_id" data-vision-model-select required></select>
+      <label for="custom-prompt">提示词模型</label>
+      <select id="custom-prompt" name="prompt_model_id" data-prompt-model-select></select>
+      <button class="primary" type="submit">生成书写轨迹</button>
+    </form>
+    <p class="hint">模型将分析字形并生成轨迹。生成过程不会启动机械臂。</p>
+    <p id="custom-status" role="status"></p>
+    <img id="custom-preview" alt="自定义内容的书写轨迹" hidden>
+    <a id="custom-gcode" hidden>下载 GCode</a>
+    <details id="custom-log-panel" hidden><summary>分析日志</summary><pre id="custom-log"></pre></details>
+  </dialog>
+
+  <dialog id="model-manager" aria-labelledby="model-manager-title">
+    <div class="between">
+      <h2 id="model-manager-title">模型管理</h2>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </div>
+    <p>已保存模型</p>
+    <ul id="saved-model-list" class="model-list"></ul>
+    <details id="add-model-panel">
+      <summary>添加模型</summary>
+      <form id="add-model-form" autocomplete="off">
+        <label>服务商 <select name="provider" id="add-model-provider" required></select></label>
+        <label>模型版本 <select id="add-model-version" required></select></label>
+        <label id="add-model-custom-row" hidden>自定义模型 ID <input id="add-model-custom" maxlength="128" spellcheck="false" autocomplete="off" placeholder="填写服务商提供的准确模型 ID"></label>
+        <p class="hint">保存后会按选定的模型 ID 调用；列表外的版本可选“自定义模型 ID”。</p>
+        <label>API 密钥 <input name="api_key" type="password" maxlength="3000" autocomplete="new-password" spellcheck="false" placeholder="输入新密钥；已有该服务商密钥可留空"></label>
+        <button class="primary" type="submit">保存模型</button>
+      </form>
+    </details>
+    <p id="model-manager-status" role="status"></p>
+  </dialog>
+  {% endif %}
+
+  <dialog id="developer" aria-labelledby="developer-title">
+    <div class="between">
+      <h2 id="developer-title">开发者模式</h2>
+      <div class="row">
+        <button class="stop" id="stop-developer" type="button" disabled>停止</button>
+        <form method="dialog"><button autofocus>关闭</button></form>
+      </div>
+    </div>
+    {% if not pc %}
+    <details id="model-settings">
+      <summary>模型与笔画分析</summary>
+      <button id="developer-models" type="button">查看或添加模型</button>
+      <div class="between cache-heading"><strong>已缓存的笔画</strong><button id="stroke-cache-refresh" type="button">刷新</button></div>
+      <p id="stroke-cache-status" role="status">读取中…</p>
+      <ul id="stroke-cache-list"></ul>
+      <form id="stroke-form">
+        <label>分析单字 <input name="char" maxlength="1" placeholder="输入一个汉字；留空可选样张" autocomplete="off"></label>
+        {% if samples %}
+        <label>或选择样张
+          <select name="preset_id"><option value="">请选择</option>
+            {% for sample in samples %}<option value="{{ sample.id }}">{{ sample.text }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endif %}
+        <label>书写轨迹模型 <select name="vision_model_id" data-vision-model-select required></select></label>
+        <label>提示词模型 <select name="prompt_model_id" data-prompt-model-select></select></label>
+        <button type="submit">生成笔画预览</button>
+      </form>
+      <p class="hint">笔画分析只生成轨迹预览，不会向机械臂发送指令。</p>
+      <p id="stroke-status" role="status"></p>
+      <img id="stroke-preview" alt="生成的笔画轨迹" hidden>
+      <a id="stroke-gcode" target="_blank" rel="noopener" hidden>查看 GCode</a>
+      <details id="stroke-log-panel" hidden><summary>分析日志</summary><pre id="stroke-log"></pre></details>
+    </details>
+    {% endif %}
+    <details open>
+      <summary>状态、任务校验与报告</summary>
+      <pre id="debug-details" tabindex="0"></pre>
+    </details>
+    <details open>
+      <summary>最近串口收发</summary>
+      <pre id="debug-serial" tabindex="0"></pre>
+    </details>
+  </dialog>
+  <script src="{{ url_for('static', filename='control.js') }}" defer></script>
+{% endif %}
+</body>
+</html>

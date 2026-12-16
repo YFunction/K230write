@@ -12,6 +12,13 @@ import subprocess
 import time
 import urllib.request
 
+try:
+    from wifi_provision import ProvisioningBusy, WifiError, ensure_saved_profile, linked, wifi_lock
+except ModuleNotFoundError as exc:
+    if exc.name != "wifi_provision":
+        raise
+    from network_setup.wifi_provision import ProvisioningBusy, WifiError, ensure_saved_profile, linked, wifi_lock
+
 
 INTERFACE = "wlan0"
 CAMPUS_SSIDS = ("WHU-STU", "WHU-WLAN", "WHU-WLAN-5G")
@@ -60,7 +67,8 @@ def visible(ssid):
     # A current association remains useful if a scan fails transiently.
     if status().get("ssid") == ssid:
         return True
-    wpa("scan")
+    with wifi_lock():
+        wpa("scan")
     time.sleep(5)
     for line in wpa("scan_results").splitlines()[1:]:
         parts = line.split("\t", 4)
@@ -69,21 +77,24 @@ def visible(ssid):
     return False
 
 
-def associate(ssid, wait_seconds=35):
-    ids = network_ids()
-    if ssid not in ids:
-        raise RuntimeError(f"No wpa_supplicant profile for {ssid}")
-    current = status()
-    if current.get("ssid") != ssid or current.get("wpa_state") != "COMPLETED":
-        answer = wpa("select_network", ids[ssid])
-        if answer != "OK":
-            raise RuntimeError(f"Could not select {ssid}: {answer}")
+def associate(ssid, wait_seconds=35, profile_id=None):
+    with wifi_lock():
+        current = status()
+        network = profile_id if profile_id is not None else network_ids().get(ssid)
+        if network is None:
+            raise RuntimeError(f"No wpa_supplicant profile for {ssid}")
+        if linked(current) and current.get("ip_address"):
+            return current.get("id") == network
+        if not linked(current) or current.get("id") != network:
+            answer = wpa("select_network", network)
+            if answer != "OK":
+                raise RuntimeError(f"Could not select {ssid}: {answer}")
     deadline = time.monotonic() + wait_seconds
     while time.monotonic() < deadline:
-        current = status()
-        if (current.get("ssid") == ssid and current.get("wpa_state") == "COMPLETED"
-                and current.get("ip_address")):
-            return True
+        with wifi_lock():
+            current = status()
+        if linked(current) and current.get("ip_address"):
+            return current.get("id") == network
         time.sleep(2)
     log.warning("%s did not associate and obtain IPv4 within %s seconds", ssid, wait_seconds)
     return False
@@ -143,6 +154,40 @@ def main():
         online = False
         selected = None
         try:
+            current = status()
+            current_ssid = current.get("ssid")
+            # Keep an associated link while the portal or HTTPS probe is
+            # temporarily unavailable. Selecting another wpa profile here
+            # disconnects Tailscale and can strand the board on an absent AP.
+            if (current.get("wpa_state") == "COMPLETED"
+                    and current.get("ip_address")):
+                selected = current_ssid
+                online = internet_ok()
+                if (not online and current_ssid in CAMPUS_SSIDS
+                        and time.monotonic() >= campus_retry_at.get(current_ssid, 0)):
+                    online = portal_login(config)
+                    if not online:
+                        campus_retry_at[current_ssid] = time.monotonic() + LOGIN_RETRY_SECONDS
+                if online:
+                    set_server(True)
+                else:
+                    log.warning("Keeping associated %s while Internet is unavailable", current_ssid)
+                log.info("Network result: %s", selected if online else "linked/offline")
+                time.sleep(POLL_SECONDS)
+                continue
+            with wifi_lock():
+                try:
+                    saved = ensure_saved_profile()
+                except WifiError as exc:
+                    log.warning("%s", exc)
+                    saved = None
+            if saved and associate(saved[0], profile_id=saved[1]):
+                online = internet_ok()
+                if online:
+                    set_server(True)
+                log.info("Network result: saved Wi-Fi")
+                time.sleep(POLL_SECONDS)
+                continue
             for campus_ssid in CAMPUS_SSIDS:
                 if time.monotonic() < campus_retry_at.get(campus_ssid, 0):
                     continue
@@ -158,11 +203,17 @@ def main():
                 campus_retry_at[campus_ssid] = time.monotonic() + LOGIN_RETRY_SECONDS
                 log.warning("%s failed; retrying in %s seconds", campus_ssid, LOGIN_RETRY_SECONDS)
             if not online:
-                log.info("Trying fallback network %s", FALLBACK_SSID)
-                if associate(FALLBACK_SSID) and internet_ok():
+                log.info("Checking fallback network %s", FALLBACK_SSID)
+                if visible(FALLBACK_SSID) and associate(FALLBACK_SSID) and internet_ok():
                     online, selected = True, FALLBACK_SSID
-            set_server(online)
+            with wifi_lock():
+                current = status()
+                if online or not (linked(current) and current.get("ip_address")):
+                    set_server(online)
             log.info("Network result: %s", selected if online else "offline")
+        except ProvisioningBusy:
+            time.sleep(2)
+            continue
         except Exception:
             log.exception("Network cycle failed")
             try:

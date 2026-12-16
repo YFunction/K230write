@@ -1,287 +1,275 @@
-const $ = (id) => document.getElementById(id);
-const presets = JSON.parse($('preset-data').textContent);
-const tabs = {preset: $('preset-tab'), upload: $('upload-tab')};
-const panes = {preset: $('preset-pane'), upload: $('upload-pane')};
-const input = $('upload-input');
-const button = $('analyze-button');
-const presetButton = $('preset-analyze-button');
-const keyDialog = $('key-dialog');
-const keyForm = $('key-form');
-let mode = 'preset';
-let selectedPreset = presets[0];
-let selectedFile = null;
-let previewUrl = null;
-let activeJob = null;
+const el = id => document.getElementById(id);
+const developer = el('developer');
+const words = [...document.querySelectorAll('.word')];
+const upload = el('upload');
+const keys = el('keys');
+const refreshButton = el('refresh-cache');
+const result = document.querySelector('.result');
+const resultImage = el('result-image');
+const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+const states = {queued: '排队中', running: '生成中', done: '已完成', error: '失败'};
+const artifacts = {
+  'input.png': '原图', 'user_prompt.txt': '用户提示词', 'result_prompt.txt': '实际提示词',
+  'result.json': '关键点 JSON', 'result_raw.png': '原始关键点', 'result_smooth.png': '插值轨迹',
+  'result_path.png': 'GCode 路径', 'result_depth.png': '深度与笔顺', 'result.gcode': 'GCode',
+  'result_compare.png': '原图与重建对比', 'process.log': '日志文件',
+};
+let busy = false;
+let source = '';
+let job = null;
+let displayedFiles = '';
+let diagnosticsRequest = 0;
+
+function node(tag, text) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  return item;
+}
+
+async function json(url, options = {}) {
+  const response = await fetch(url, {cache: 'no-store', ...options});
+  const data = response.headers.get('content-type')?.includes('application/json')
+    ? await response.json() : {};
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+function toggleDeveloper() {
+  if (developer.open) {
+    developer.close();
+    return;
+  }
+  developer.showModal();
+  refreshDiagnostics();
+  showJob();
+  refreshLog();
+}
+
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target instanceof Element && (event.target.closest('input, textarea, select') || event.target.isContentEditable)) return;
+  if (event.code === 'Backquote' || /^[`~·｀～]$/u.test(event.key)) {
+    event.preventDefault();
+    toggleDeveloper();
+  }
+});
+el('developer-close').addEventListener('click', () => developer.close());
+refreshButton.addEventListener('click', refreshDiagnostics);
 
 function showKeyStatus(status) {
   for (const name of ['micuapi', 'deepseek']) {
-    const badge = $(`${name}-status`);
-    badge.textContent = status[name] ? '已配置' : '未配置';
-    badge.dataset.configured = String(Boolean(status[name]));
+    el(`${name}-status`).textContent = status ? (status[name] ? '已配置' : '未配置') : '状态不可读';
   }
-  $('key-indicator').classList.toggle('configured', Boolean(status.micuapi));
 }
 
-async function openKeySettings() {
-  $('key-message').textContent = '';
-  keyForm.reset();
-  keyDialog.showModal();
+async function refreshDiagnostics() {
+  const requestId = ++diagnosticsRequest;
+  refreshButton.disabled = true;
   try {
-    const response = await fetch('/api/model-keys', {cache: 'no-store'});
-    if (!response.ok) throw new Error('无法读取密钥状态');
-    showKeyStatus(await response.json());
+    const data = await json('/api/showcase/diagnostics');
+    if (requestId !== diagnosticsRequest) return;
+    el('environment').textContent = `${data.platform} · Python ${data.python} · ${data.provider}/${data.model} · 提示词 ${data.prompt_provider}`;
+    showKeyStatus(data.keys);
+    const cache = data.cache;
+    const invalid = cache.invalid_count ? ` · ${cache.invalid_count} 条无效记录` : '';
+    el('cache-summary').textContent = cache.entries.length
+      ? `${cache.entries.length} 条记录 · ${cache.glyphs.length} 个不同汉字 · ${(cache.bytes / 1024).toFixed(1)} KB${invalid}`
+      : `当前无有效缓存。首次成功识别后会自动保存关键点。${invalid}`;
+    const glyphs = el('cached-glyphs');
+    glyphs.textContent = cache.glyphs.join('　');
+    glyphs.hidden = !cache.glyphs.length;
+    el('preset-status').replaceChildren(...data.presets.map(item => {
+      const row = node('li', `${item.text} · ${item.cache_hit ? '可命中' : '未缓存'}`);
+      row.dataset.hit = item.cache_hit;
+      row.title = `图片 ${item.image_sha256}\n设置 ${item.settings_hash}`;
+      return row;
+    }));
+    el('cache-details').hidden = !cache.entries.length;
+    el('cache-list').replaceChildren(...cache.entries.map(entry => {
+      const row = node('li', `${entry.text || '未标注字名'} · ${entry.stroke_count} 笔 · ${new Date(entry.updated_at * 1000).toLocaleString()}`);
+      row.append(node('code', `${entry.image_sha256}/${entry.settings_hash}`));
+      return row;
+    }));
   } catch (error) {
-    $('key-message').textContent = error.message;
-    $('key-message').dataset.kind = 'error';
+    if (requestId === diagnosticsRequest) el('cache-summary').textContent = `暂时无法读取缓存：${error.message}`;
+  } finally {
+    if (requestId === diagnosticsRequest) refreshButton.disabled = false;
   }
 }
 
-$('key-settings-button').addEventListener('click', openKeySettings);
-$('inline-key-settings').addEventListener('click', openKeySettings);
-$('key-close').addEventListener('click', () => keyDialog.close());
-keyForm.addEventListener('submit', async event => {
+keys.addEventListener('submit', async event => {
   event.preventDefault();
-  const values = {};
-  for (const name of ['micuapi', 'deepseek']) {
-    const value = keyForm.elements[name].value.trim();
-    if (value) values[name] = value;
-  }
+  const values = Object.fromEntries([...new FormData(keys)].map(([name, value]) => [name, value.trim()])
+    .filter(([, value]) => value));
+  const message = el('key-message');
   if (!Object.keys(values).length) {
-    $('key-message').textContent = '请输入至少一项新密钥。';
-    $('key-message').dataset.kind = 'error';
+    message.textContent = '请输入至少一项新密钥。';
     return;
   }
-  const save = $('key-save');
-  save.disabled = true;
-  $('key-message').textContent = '正在保存…';
-  $('key-message').dataset.kind = '';
+  const button = keys.querySelector('button');
+  button.disabled = true;
   try {
-    const response = await fetch('/api/model-keys', {
+    showKeyStatus(await json('/api/model-keys', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(values),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || '保存失败');
-    keyForm.reset();
-    showKeyStatus(data);
-    $('key-message').textContent = '已保存。下一次分析任务会使用新密钥。';
-    $('key-message').dataset.kind = 'done';
+    }));
+    keys.reset();
+    message.textContent = '已保存。';
   } catch (error) {
-    $('key-message').textContent = error.message;
-    $('key-message').dataset.kind = 'error';
+    message.textContent = error.message;
   } finally {
-    save.disabled = false;
+    button.disabled = false;
   }
 });
 
 function setStatus(message, kind = '') {
-  $('status').textContent = message;
-  $('status').dataset.kind = kind;
+  result.hidden = false;
+  el('status').textContent = message;
+  el('status').dataset.kind = kind;
 }
 
-function setProgress(state) {
-  const labels = {
-    idle: ['等待开始', '未运行'], queued: ['任务已提交', '排队中'],
-    running: ['模型 pipeline 正在运行', '处理中'], done: ['结果已生成', '已完成'],
-    error: ['本次运行未完成', '失败'],
-  };
-  const [label, detail] = labels[state];
-  $('progress-label').textContent = label;
-  $('progress-state').textContent = detail;
-  $('progress-track').dataset.state = state;
-  $('progress-track').setAttribute('aria-valuetext', `${label}，${detail}`);
-  if (state === 'running') $('progress-track').removeAttribute('aria-valuenow');
-  else $('progress-track').setAttribute('aria-valuenow', state === 'done' ? '100' : state === 'queued' ? '10' : '0');
+function setBusy(value) {
+  busy = value;
+  for (const word of words) word.disabled = value;
+  upload.querySelector('button').disabled = value;
 }
 
-function resetResult(subtitle, message) {
-  activeJob = null;
-  $('result-image').hidden = true;
-  $('result-image').removeAttribute('src');
-  $('result-empty').hidden = false;
-  $('download-link').hidden = true;
-  $('result-legend').hidden = true;
-  $('result-subtitle').textContent = subtitle;
-  setProgress('idle');
-  setStatus(message);
-  button.disabled = !selectedFile;
-  button.textContent = '生成二维笔迹 ↗';
-  presetButton.disabled = false;
-  presetButton.textContent = '分析这幅成语图片 ↗';
+function showJob() {
+  if (!developer.open) return;
+  el('debug-state').textContent = job ? `${source} · ${states[job.state] || job.state}${job.error ? ` · ${job.error}` : ''}`
+    : busy ? `${source} · 正在提交` : source ? el('status').textContent : '从候选词或测试图片开始一项任务。';
+  const summary = el('job-details');
+  summary.hidden = !job;
+  const metadata = job?.result || {};
+  const date = value => value ? new Date(value * 1000).toLocaleString() : null;
+  const time = job?.started_at ? ((job.finished_at || Date.now() / 1000) - job.started_at).toFixed(1) + ' s' : null;
+  const details = job ? {
+    '任务 ID': job.id, '提交时间': date(job.queued_at), '开始时间': date(job.started_at),
+    '完成时间': date(job.finished_at), '运行耗时': time,
+    '书体': job.script, '坐标': job.gcode, '步长': job.step_mm,
+    '关键点缓存': job.cache_hit == null ? null : (job.cache_hit ? '命中' : '首次计算'),
+    '结果模型': metadata.model, '原图尺寸': metadata.image_width ? `${metadata.image_width} × ${metadata.image_height}` : null,
+    '笔画数': metadata.total_strokes, '置信度': metadata.analysis_confidence,
+    '提示词来源': metadata.prompt_source, '原图 SHA-256': metadata.source_image_sha256,
+  } : {};
+  summary.replaceChildren(...Object.entries(details).filter(([, value]) => value != null)
+    .flatMap(([label, value]) => [node('dt', label), node('dd', value)]));
+  el('log-panel').hidden = !(job?.files || []).some(file => file.name === 'process.log');
+
+  const files = job?.files || [];
+  const signature = files.map(file => file.url).join(' ');
+  if (signature === displayedFiles) return;
+  displayedFiles = signature;
+  const previews = el('job-previews');
+  previews.hidden = !files.some(file => file.name.endsWith('.png'));
+  previews.replaceChildren(...files.filter(file => file.name.endsWith('.png')).map(file => {
+    const figure = document.createElement('figure');
+    const image = document.createElement('img');
+    image.alt = artifacts[file.name];
+    image.loading = 'lazy';
+    image.src = file.url;
+    figure.append(image, node('figcaption', artifacts[file.name]));
+    return figure;
+  }));
+  el('job-files').replaceChildren(...files.map(file => {
+    const item = document.createElement('li');
+    const link = node('a', artifacts[file.name] || file.name);
+    link.href = file.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    item.append(link);
+    return item;
+  }));
 }
 
-function failJob(message) {
-  $('result-image').hidden = true;
-  $('result-image').removeAttribute('src');
-  $('result-empty').hidden = false;
-  $('download-link').hidden = true;
-  $('result-legend').hidden = true;
-  button.disabled = !selectedFile;
-  presetButton.disabled = false;
-  setProgress('error');
-  setStatus(message, 'error');
-  activeJob = null;
-}
-
-function setMode(next) {
-  if (activeJob) return;
-  mode = next;
-  for (const name of Object.keys(tabs)) {
-    const active = name === next;
-    tabs[name].classList.toggle('active', active);
-    tabs[name].setAttribute('aria-selected', String(active));
-    panes[name].hidden = !active;
-  }
-  resetResult(next === 'upload' ? '等待上传图片' : `${selectedPreset.text} · 等待运行`,
-    next === 'upload' ? '选择图片后启动模型 pipeline。' : '当前只有成语输入图片，尚未调用模型。');
-}
-
-function showPreset(item) {
-  if (activeJob) return;
-  selectedPreset = item;
-  setMode('preset');
-  document.querySelectorAll('.preset-card').forEach(card => {
-    const selected = card.dataset.preset === item.id;
-    card.classList.toggle('selected', selected);
-    card.setAttribute('aria-pressed', String(selected));
-  });
-  setStatus(`已选择「${item.text}」输入图片。点击分析后才会调用模型。`);
-}
-
-function chooseFile(file) {
-  if (activeJob) return;
-  if (!file) return;
-  if (!file.type.startsWith('image/')) {
-    setStatus('请选择图片文件。', 'error');
-    return;
-  }
-  if (file.size > 8 * 1024 * 1024) {
-    setStatus('图片不能超过 8 MB。', 'error');
-    return;
-  }
-  setMode('upload');
-  selectedFile = file;
-  button.disabled = false;
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file);
-  $('upload-preview').src = previewUrl;
-  $('upload-preview').hidden = false;
-  $('upload-title').textContent = file.name;
-  $('result-subtitle').textContent = file.name;
-  setStatus('图片已就绪，点击“生成二维笔迹”。');
-}
-
-async function watch(jobId) {
-  while (activeJob === jobId) {
-    try {
-      const response = await fetch(`/api/jobs/${jobId}`, {cache: 'no-store'});
-      if (!response.ok) throw new Error(`任务状态 ${response.status}`);
-      const job = await response.json();
-      const depth = (job.files || []).find(file => file.name === 'result_depth.png');
-      if (job.state === 'done') {
-        if (!depth) {
-          failJob('任务已完成，但没有生成二维笔迹图片');
-          return;
-        }
-        const resultImage = $('result-image');
-        resultImage.src = `${depth.url}?v=${Date.now()}`;
-        try {
-          await resultImage.decode();
-        } catch (_) {
-          failJob('二维笔迹图片无法加载');
-          return;
-        }
-        if (activeJob !== jobId) return;
-        resultImage.alt = '模型 pipeline 生成的最终二维轨迹，颜色表示相对下笔深度，数字标在笔画起点';
-        resultImage.hidden = false;
-        $('result-empty').hidden = true;
-        $('result-subtitle').textContent = job.cache_hit
-          ? '缓存关键点已重建 · 未重复调用模型' : 'pipeline 完成 · 模型识别结果';
-        $('download-link').href = depth.url;
-        $('download-link').download = '二维笔迹.png';
-        $('download-link').hidden = false;
-        $('result-legend').hidden = false;
-        button.disabled = false;
-        presetButton.disabled = false;
-        setProgress('done');
-        setStatus(job.cache_hit
-          ? '已按图片哈希复用之前模型识别的关键点，并重新生成最终轨迹。'
-          : '最终轨迹已由本次模型 pipeline 的结果生成。', 'done');
-        activeJob = null;
-        return;
-      }
-      if (job.state === 'error') {
-        let message = job.error || '识别失败';
-        try {
-          const logResponse = await fetch(`/api/jobs/${jobId}/log`, {cache: 'no-store'});
-          if (logResponse.ok && /请设置环境变量|API key|api.key/i.test((await logResponse.json()).text)) {
-            message = '视觉模型尚未配置 API 密钥，无法分析上传图片。';
-          }
-        } catch (_) {}
-        failJob(message);
-        return;
-      }
-      setProgress(job.state === 'queued' ? 'queued' : 'running');
-      setStatus(job.state === 'queued' ? '正在排队…' : '正在分析字迹并生成二维笔迹…', 'busy');
-    } catch (error) {
-      setStatus(`暂时无法读取任务：${error.message}；正在重试…`, 'error');
-    }
-    await new Promise(resolve => setTimeout(resolve, 1800));
-  }
-}
-
-tabs.preset.addEventListener('click', () => showPreset(selectedPreset));
-tabs.upload.addEventListener('click', () => setMode('upload'));
-document.querySelectorAll('.preset-card').forEach(card => card.addEventListener('click', () => {
-  const item = presets.find(preset => preset.id === card.dataset.preset);
-  if (item) showPreset(item);
-}));
-input.addEventListener('change', () => chooseFile(input.files[0]));
-const dropZone = $('drop-zone');
-dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', event => {
-  event.preventDefault();
-  dropZone.classList.remove('dragover');
-  chooseFile(event.dataTransfer.files[0]);
-});
-button.addEventListener('click', async () => {
-  if (mode !== 'upload' || !selectedFile) return;
-  await submitAnalysis();
-});
-presetButton.addEventListener('click', async () => {
-  if (mode !== 'preset') return;
-  await submitAnalysis();
-});
-
-async function submitAnalysis() {
-  if (activeJob) return;
-  const sourceName = mode === 'preset' ? selectedPreset.text : selectedFile.name;
-  resetResult(`${sourceName} · 正在运行`, '正在提交输入图片…');
-  activeJob = 'submitting';
-  const body = new FormData();
-  body.append('input_mode', mode);
-  if (mode === 'preset') body.append('preset_id', selectedPreset.id);
-  else body.append('image', selectedFile);
-  body.append('script', mode === 'preset' ? 'caoshu' : 'kaishu');
-  body.append('gcode', 'cartesian');
-  body.append('step_mm', '0.5');
-  button.disabled = true;
-  presetButton.disabled = true;
-  setProgress('queued');
-  setStatus('正在提交输入图片…', 'busy');
+async function refreshLog() {
+  if (!developer.open || el('log-panel').hidden || !job) return;
+  const id = job.id;
+  const output = el('job-log');
   try {
-    const response = await fetch('/api/jobs', {method: 'POST', body});
-    const job = response.headers.get('content-type')?.includes('application/json')
-      ? await response.json() : {error: `服务返回 HTTP ${response.status}，请查看服务日志`};
-    if (!response.ok) throw new Error(job.error || '任务提交失败');
-    activeJob = job.id;
-    setProgress(job.state === 'queued' ? 'queued' : 'running');
-    watch(job.id);
+    const data = await json(`/api/jobs/${id}/log`);
+    if (job?.id !== id) return;
+    const follow = output.scrollHeight - output.scrollTop - output.clientHeight < 20;
+    const text = (data.truncated ? '仅显示最新日志\n' : '') + data.text;
+    if (output.textContent !== text) output.textContent = text;
+    if (follow) output.scrollTop = output.scrollHeight;
   } catch (error) {
-    activeJob = null;
-    button.disabled = !selectedFile;
-    presetButton.disabled = false;
-    setProgress('error');
-    setStatus(error.message, 'error');
+    if (job?.id === id) output.textContent = `暂时无法读取日志：${error.message}`;
   }
 }
+
+async function track(id) {
+  while (true) {
+    try {
+      job = await json(`/api/jobs/${id}`);
+    } catch (error) {
+      setStatus(`暂时无法读取任务，正在重试（${error.message}）`);
+      await wait(1500);
+      continue;
+    }
+    showJob();
+    refreshLog();
+    if (job.state === 'done') {
+      const depth = job.files.find(file => file.name === 'result_depth.png');
+      if (!depth) throw new Error('任务已完成，但缺少轨迹图片。');
+      resultImage.src = depth.url;
+      await resultImage.decode();
+      resultImage.hidden = false;
+      setStatus('');
+      return;
+    }
+    if (job.state === 'error') {
+      const log = await json(`/api/jobs/${id}/log`).catch(() => ({}));
+      if (/请设置环境变量 MICUAPI_API_KEY/.test(log.text || '')) {
+        throw new Error('此图片尚未缓存。按 ` 键打开开发者模式，配置 MicuAPI 密钥后重试。');
+      }
+      throw new Error('生成失败。按 ` 键查看任务日志。');
+    }
+    setStatus(job.state === 'queued' ? '排队中…' : '生成轨迹中…');
+    await wait(1000);
+  }
+}
+
+async function submit(body, label) {
+  if (busy) return;
+  setBusy(true);
+  source = label;
+  job = null;
+  el('job-log').textContent = '';
+  resultImage.hidden = true;
+  resultImage.removeAttribute('src');
+  setStatus('准备轨迹…');
+  showJob();
+  try {
+    job = await json('/api/jobs', {method: 'POST', body});
+    await track(job.id);
+  } catch (error) {
+    setStatus(error.message, 'error');
+  } finally {
+    setBusy(false);
+    showJob();
+    if (developer.open) {
+      refreshDiagnostics();
+      refreshLog();
+    }
+  }
+}
+
+for (const word of words) {
+  word.addEventListener('click', () => {
+    for (const item of words) item.setAttribute('aria-pressed', String(item === word));
+    const body = new FormData();
+    body.set('input_mode', 'preset');
+    body.set('preset_id', word.dataset.preset);
+    submit(body, word.textContent);
+  });
+}
+
+upload.addEventListener('submit', event => {
+  event.preventDefault();
+  if (busy) return;
+  const body = new FormData(upload);
+  const image = body.get('image');
+  for (const word of words) word.setAttribute('aria-pressed', 'false');
+  body.set('input_mode', 'upload');
+  submit(body, image.name);
+});

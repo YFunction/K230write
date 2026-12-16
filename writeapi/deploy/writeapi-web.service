@@ -1,0 +1,22 @@
+[Unit]
+Description=K230 calligraphy web interface
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=writeapi
+Group=writeapi
+WorkingDirectory=/opt/writeapi
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/writeapi/web_app.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/writeapi/data
+
+[Install]
+WantedBy=multi-user.target

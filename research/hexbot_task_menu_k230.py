@@ -2,7 +2,7 @@
 """HEXBOT task menu with on-demand Gwrite generation and Z/E manual control.
 
 The six writing presets are virtual tasks: on selection, Gwrite renders and
-validates a temporary G-code stream which is sent directly to DexArm UART2.
+validates a temporary G-code stream which is sent to the configured DexArm UART.
 No generated task file is retained. K12 opens axis control; K5/K16 stop an
 active move and request M410 after motion has started.
 """
@@ -25,12 +25,19 @@ from pathlib import Path
 
 from oled_text import OLEDText
 
+sys.path.insert(0, "/opt/hexbot-web/control_web")
+from shared_control import claim_keypad, snapshot
+
 TASK_DIR = Path("/root/hexbot_tasks")
 PRECOMPUTED_DIR = TASK_DIR / "precomputed"
 GENERATED_TASK_INDEX = Path("/root/.config/gwrite/generated_tasks.json")
 GENERATED_TASK_NAME = re.compile(r"^GWRITE_[0-9a-f]{12}\.gcode$")
 GWRITE_SCRIPT = "/opt/gwrite/bin/gwrite.py"
 SCANNER = "/root/hexbot_matrix_keypad"
+ARM_PORT = os.environ.get("HEXBOT_ARM_PORT", "/dev/ttyS3")
+ARM_BAUD = int(os.environ.get("HEXBOT_ARM_BAUD", "1000000"))
+if ARM_PORT not in ("/dev/ttyS2", "/dev/ttyS3") or ARM_BAUD <= 0:
+    raise ValueError("无效的机械臂串口设置")
 BASE_SERVICE = "hexbot-oled.service"
 KEY_EVENT = re.compile(r"^C[1-4] U[1-4] K(\d{1,2})\? (DOWN|UP)$")
 MOTION = re.compile(r"^G(?:0|1)$")
@@ -74,7 +81,7 @@ REAL_WRITE_LIMITS = {"X": (-95.0, 95.0), "Y": (240.0, 360.0),
 REAL_SAFE_RADIUS = (245.0, 365.0)
 CAL_HINTS = ("K11 Z+ K7 Z-", "K10 E+ K6 E-", "K14步长 K9查位",
              "长K13设Z零", "E+向X+ E-向X-")
-LIST_HINTS = ("K2/3翻页 K1详情", "K12进入轴控制")
+LIST_HINTS = ("K2/3翻页 K1详情", "K12轴控 K15查IP")
 TASK_TITLES = {
     "01_POSITION": "机械臂位置",
     "02_FIRMWARE": "固件信息",
@@ -509,7 +516,7 @@ def run_precomputed_task(task: Task, cancel: threading.Event,
     work_zero_device_z = None
     actual_xyze = None
     messages.put(("TOTAL", len(task.commands), ""))
-    with DexArm("/dev/ttyS2", baudrate=1_000_000) as arm:
+    with DexArm(ARM_PORT, baudrate=ARM_BAUD) as arm:
         control = ManualController(arm, ZERO_PROFILE,
                                    feedrate=CAL_FEEDRATE,
                                    step_mm=CAL_STEPS[0])
@@ -536,7 +543,7 @@ def run_precomputed_task(task: Task, cancel: threading.Event,
     if work_e_max - work_e_min < 1.0:
         work_e_max = work_e_min + 1.0
     settings = GCodeSettings(
-        port="/dev/ttyS2", baudrate=1_000_000, paper_z=device_paper_z,
+        port=ARM_PORT, baudrate=ARM_BAUD, paper_z=device_paper_z,
         initial=(initial[0], initial[1], device_paper_z + initial[2],
                  device_e_origin + initial[3]),
         e_min=device_e_origin + work_e_min,
@@ -624,6 +631,20 @@ def task_summary(task: Task) -> str:
 
 
 def run_task(task: Task, cancel: threading.Event, messages: queue.Queue):
+    if task.mode not in ("REAL READONLY", "REAL MOTION", "PIPELINE MOTION"):
+        _run_task(task, cancel, messages)
+        return
+    try:
+        with claim_keypad():
+            if cancel.is_set():
+                messages.put(("STOPPED", 0, ""))
+                return
+            _run_task(task, cancel, messages)
+    except Exception as exc:
+        messages.put(("ERROR", 0, f"控制权获取失败：{exc}"[:160]))
+
+
+def _run_task(task: Task, cancel: threading.Event, messages: queue.Queue):
     try:
         if task.plan is not None:
             run_precomputed_task(task, cancel, messages)
@@ -646,7 +667,7 @@ def run_task(task: Task, cancel: threading.Event, messages: queue.Queue):
         if task.mode == "REAL READONLY":
             sys.path.insert(0, "/opt/dexarm")
             from dexarm.arm import DexArm
-            with DexArm("/dev/ttyS2", baudrate=1_000_000) as arm:
+            with DexArm(ARM_PORT, baudrate=ARM_BAUD) as arm:
                 for number, cmd in enumerate(commands, 1):
                     if cancel.is_set():
                         messages.put(("STOPPED", number - 1, ""))
@@ -659,7 +680,7 @@ def run_task(task: Task, cancel: threading.Event, messages: queue.Queue):
             sys.path.insert(0, "/opt/dexarm")
             from dexarm.arm import DexArm
             from dexarm.manual import ManualController
-            with DexArm("/dev/ttyS2", baudrate=1_000_000) as arm:
+            with DexArm(ARM_PORT, baudrate=ARM_BAUD) as arm:
                 firmware = arm.get_marlin_info()
                 if "FIRMWARE_NAME:" not in firmware:
                     raise RuntimeError("DexArm firmware not identified")
@@ -719,6 +740,8 @@ def run_task(task: Task, cancel: threading.Event, messages: queue.Queue):
         messages.put(("DONE", len(commands), digest))
     except Exception as exc:
         traceback.print_exc()
+        if task.mode in ("REAL MOTION", "PIPELINE MOTION"):
+            request_quickstop(messages)
         detail = str(exc) if isinstance(exc, (TaskStartError, ValueError)) else (
             type(exc).__name__ + ": " + str(exc))
         messages.put(("ERROR", 0, detail[:160]))
@@ -771,13 +794,31 @@ def jog_rail(arm, delta: float, cancel: threading.Event):
 
 def calibrate(action: str, step: float, cancel: threading.Event,
               messages: queue.Queue):
-    """Run one calibration operation; only the menu worker opens UART2."""
+    try:
+        with claim_keypad():
+            if cancel.is_set():
+                messages.put(("CAL_STOPPED", action, None, None, None))
+                return
+            _calibrate(action, step, cancel, messages)
+    except Exception as exc:
+        messages.put(("CAL_ERROR", action, None, None,
+                      (type(exc).__name__ + ": " + str(exc))[:100]))
+
+
+def preempt_web():
+    with claim_keypad():
+        pass
+
+
+def _calibrate(action: str, step: float, cancel: threading.Event,
+               messages: queue.Queue):
+    """Run one calibration operation; only the menu worker opens the configured UART."""
     try:
         sys.path.insert(0, "/opt/dexarm")
         from dexarm.arm import DexArm
         from dexarm.manual import ManualController
 
-        with DexArm("/dev/ttyS2", baudrate=1_000_000) as arm:
+        with DexArm(ARM_PORT, baudrate=ARM_BAUD) as arm:
             control = ManualController(arm, ZERO_PROFILE,
                                        feedrate=CAL_FEEDRATE, step_mm=step)
             control.prepare()
@@ -814,10 +855,12 @@ def calibrate(action: str, step: float, cancel: threading.Event,
 
 def request_quickstop(messages: queue.Queue):
     """Best-effort M410 during a manual jog or task motion."""
+    if snapshot()["owner"] != "keypad":
+        return
     try:
         import serial
 
-        with serial.Serial("/dev/ttyS2", 1_000_000, timeout=0.05,
+        with serial.Serial(ARM_PORT, ARM_BAUD, timeout=0.05,
                            write_timeout=1, xonxoff=False, rtscts=False,
                            dsrdtr=False) as link:
             link.write(b"M410\r\n")
@@ -832,8 +875,24 @@ def service_active(name):
                           check=False).returncode == 0
 
 
+def load_wifi_setup():
+    directory = "/opt/writeapi"
+    if not (Path(directory) / "oled_wifi_setup.py").is_file():
+        return None
+    sys.path.insert(0, directory)
+    try:
+        from oled_wifi_setup import WifiSetup
+        return WifiSetup()
+    except ImportError:
+        print("OLED Wi-Fi setup module unavailable", flush=True)
+        return None
+    finally:
+        sys.path.remove(directory)
+
+
 def main():
     tasks = load_tasks()
+    wifi_setup = load_wifi_setup()
     old_screen_service = service_active(BASE_SERVICE)
     scanner = None
     cancel = threading.Event()
@@ -865,6 +924,7 @@ def main():
     next_task_refresh = 0.0
     inventory_signature = task_inventory_signature()
     motion_in_progress = False
+    shared_epoch = snapshot()["epoch"]
 
     def start_cal(action):
         nonlocal cal_busy, cal_cancel, cal_note, cal_note_until, view
@@ -893,6 +953,15 @@ def main():
             if scanner.poll() is not None:
                 raise RuntimeError("keypad scanner exited")
             now = time.monotonic()
+            shared = snapshot()
+            if shared["epoch"] != shared_epoch:
+                shared_epoch = shared["epoch"]
+                if shared["last_owner"] == "web":
+                    cal_active = False
+                    cal_device_z = None
+                    cal_device_e = None
+                    cal_note = "网页操作后请重设Z0"
+                    cal_note_until = now + 3.0
             if view == "LIST" and now >= next_task_refresh:
                 current_signature = task_inventory_signature()
                 if current_signature != inventory_signature:
@@ -927,10 +996,6 @@ def main():
                         result = kind
                         if kind == "ERROR":
                             last_reply = info
-                            if motion_in_progress:
-                                threading.Thread(target=request_quickstop,
-                                                 args=(cal_messages,),
-                                                 daemon=True).start()
                         motion_in_progress = False
                         view = "RESULT"
             except queue.Empty:
@@ -970,6 +1035,15 @@ def main():
                 pass
 
             task = tasks[index] if tasks else None
+            if wifi_setup is not None and view == "LIST" and not pressed_keys and shared["owner"] != "web":
+                wifi_lines = wifi_setup.poll(now)
+                if wifi_lines is not None:
+                    draw(screen, *wifi_lines)
+                    if select.select([scanner.stdout], [], [], 0.08)[0]:
+                        event = KEY_EVENT.fullmatch(scanner.stdout.readline().strip())
+                        if event and event.groups() == ("4", "UP"):
+                            wifi_setup.dismiss()
+                    continue
             if view == "CAL":
                 now = time.monotonic()
                 if now - cal_hint_changed >= 2.5:
@@ -983,15 +1057,21 @@ def main():
                 footer = (cal_note if now < cal_note_until else CAL_HINTS[cal_hint_index])
                 draw(screen, "Z/E轴控 K4返", device_line, step_line, footer)
             elif task is None:
-                draw(screen, "没有任务", "请放入G-code", "K12轴控制", "")
+                footer = "WiFi未连 插键盘" if wifi_setup and wifi_setup.offline else ""
+                draw(screen, "没有任务", "请放入G-code", "K12轴控制", footer)
             elif view == "LIST":
                 now = time.monotonic()
                 if now - list_hint_changed >= 3.0:
                     list_hint_index = (list_hint_index + 1) % len(LIST_HINTS)
                     list_hint_changed = now
-                draw(screen, f"任务 {index+1}/{len(tasks)}",
-                     scrolling_title(screen, task_title(task), now),
-                     task_summary(task), LIST_HINTS[list_hint_index])
+                hint = ("WiFi未连 插键盘" if wifi_setup and wifi_setup.offline and list_hint_index == 1
+                        else LIST_HINTS[list_hint_index])
+                if shared["owner"] == "web":
+                    draw(screen, "网页控制中", "机械臂由网页操作", "按K5停止网页动作", "结束后重新设Z0")
+                else:
+                    draw(screen, f"任务 {index+1}/{len(tasks)}",
+                         scrolling_title(screen, task_title(task), now),
+                         task_summary(task), hint)
             elif view == "DETAIL":
                 now = time.monotonic()
                 if task.mode in ("REAL MOTION", "PIPELINE MOTION") and not cal_active:
@@ -1062,6 +1142,8 @@ def main():
                         cal_note = "STOP REQUESTED"
                         threading.Thread(target=request_quickstop,
                                          args=(cal_messages,), daemon=True).start()
+                    elif shared["owner"] == "web":
+                        threading.Thread(target=preempt_web, daemon=True).start()
                 continue
             single_release = key in valid_single_keys and len(pressed_keys) == 1
             pressed_keys.discard(key)
@@ -1099,6 +1181,9 @@ def main():
             if key == 12 and view == "LIST":
                 start_cal("STATUS")
                 continue
+            if key == 15 and view == "LIST" and wifi_setup is not None:
+                wifi_setup.poll(force=True)
+                continue
             if not tasks:
                 continue
             if key == 1:
@@ -1128,6 +1213,8 @@ def main():
             elif view == "LIST" and key in (2, 3):
                 index = (index + (1 if key == 2 else -1)) % len(tasks)
     finally:
+        if wifi_setup is not None:
+            wifi_setup.close()
         cancel.set()
         cal_cancel.set()
         if view == "RUN" and motion_in_progress:

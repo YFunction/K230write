@@ -83,6 +83,16 @@
       "supports_vision": true,
       "max_tokens_param": "max_tokens"
     },
+    "routerteam": {
+      "base_url": "https://ai.router.team/v1",
+      "model": "gpt-6-astra",
+      "api_key_env": "ROUTERTEAM_API_KEY",
+      "auth_scheme": "bearer",
+      "json_mode": false,
+      "supports_vision": true,
+      "max_tokens_param": "max_completion_tokens",
+      "send_temperature": false
+    },
     "deepseek": {
       "base_url": "https://api.deepseek.com/v1",
       "model": "deepseek-v4-flash",

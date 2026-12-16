@@ -3,37 +3,29 @@
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+if __package__:
+    from .showcase_presets import ASSETS, preset_items, preset_source
+else:
+    from showcase_presets import ASSETS, preset_items, preset_source
+
 ROOT = Path(__file__).resolve().parent
-ASSETS = ROOT / "static" / "idioms"
 BRUSH_FONT = ROOT / "fonts" / "DuanNingCaoShu-2.ttf"
-PRESETS = (
-    ("longfeifengwu", "龙飞凤舞", "笔势舒展，轻重交错"),
-    ("xingyunliushui", "行云流水", "连贯流动，自然起落"),
-    ("yitihecheng", "一气呵成", "一气贯通，收放有度"),
-    ("bizuolongshe", "笔走龙蛇", "纵横疾徐，线条有力"),
-)
 
 
-def preset_items() -> list[dict[str, str]]:
-    return [
-        {"id": key, "text": text, "note": note,
-         "preview": f"/static/idioms/{key}-source.png"}
-        for key, text, note in PRESETS
-    ]
-
-
-def preset_source(key: str) -> Path | None:
-    if key not in {item[0] for item in PRESETS}:
-        return None
-    return ASSETS / f"{key}-source.png"
-
-
-def _font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(BRUSH_FONT), size)
+def _font(size: int) -> ImageFont.ImageFont:
+    windows_fonts = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts"
+    for path in (BRUSH_FONT, windows_fonts / "msyh.ttc",
+                 Path("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc")):
+        try:
+            return ImageFont.truetype(str(path), size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
 
 
 def _color(depth: float) -> tuple[int, int, int]:

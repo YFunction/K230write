@@ -8,6 +8,8 @@ Conflicts=hexbot-oled.service
 Type=simple
 User=root
 WorkingDirectory=/root
+Environment=HEXBOT_ARM_PORT=/dev/ttyS3 HEXBOT_ARM_BAUD=1000000
+EnvironmentFile=-/etc/hexbot-arm.conf
 ExecStart=/usr/bin/python3 -u /root/hexbot_task_menu.py
 Restart=always
 RestartSec=2

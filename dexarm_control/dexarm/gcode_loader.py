@@ -181,7 +181,7 @@ def map_paper_coordinates(text,paper_z,e_origin):
     return '\n'.join(lines)+'\n'
 
 
-def stream_file(path,settings,stop_event=None,progress=None,run_root=None,arm_factory=None,expected_sha256=None,work_origin=None):
+def stream_file(path,settings,stop_event=None,progress=None,run_root=None,arm_factory=None,expected_sha256=None,work_origin=None,connected_arm=None):
     """Preflight complete file and live device, then stream with ACK; never retry motion."""
     from .arm import DexArm
     path=Path(path);payload=path.read_bytes();text=payload.decode('utf-8-sig')
@@ -227,10 +227,20 @@ def stream_file(path,settings,stop_event=None,progress=None,run_root=None,arm_fa
             time.sleep(.2)
     save()
     with (run_dir/'serial.log').open('w',encoding='utf-8',buffering=1) as log:
-        arm=(arm_factory or DexArm)(settings.port,baudrate=settings.baudrate,default_timeout=10,
-            logger=lambda s:log.write(f'{time.monotonic()-started:.3f} {s}\n'))
+        logger=lambda s:log.write(f'{time.monotonic()-started:.3f} {s}\n')
+        arm=connected_arm if connected_arm is not None else (arm_factory or DexArm)(
+            settings.port,baudrate=settings.baudrate,default_timeout=10,logger=logger)
+        transport=getattr(arm,'transport',None)
+        attached_logger=getattr(transport,'logger',None)
+        capture_attached=connected_arm is not None and hasattr(transport,'logger')
+        if capture_attached:
+            def log_both(line):
+                logger(line)
+                if attached_logger is not None:attached_logger(line)
+            transport.logger=log_both
         try:
-            stopped();arm.connect()
+            stopped()
+            if connected_arm is None:arm.connect()
             if arm.get_firmware_version()!=settings.firmware or arm.get_hardware_version()!=settings.hardware:
                 raise GCodeError('设备身份与标定配置不符')
             calibration=arm.send('M503').text
@@ -255,12 +265,15 @@ def stream_file(path,settings,stop_event=None,progress=None,run_root=None,arm_fa
             for index,cmd in enumerate(commands,1):
                 stopped();report['last_attempted_command']={'source_line':cmd.source_line,'code':cmd.code}
                 if cmd.rail_move:save()  # Persist intent even if a rail move is interrupted.
+                was_drawing=expected[2]<=settings.paper_z+.1
                 motion |= cmd.target is not None
                 arm.send(cmd.code,timeout_s=30);report['acknowledged_commands']=index
                 if cmd.target is not None:expected=cmd.target
                 if cmd.target is not None and not cmd.rail_move:
                     moves_since_verify+=1
-                checkpoint=(cmd.rail_move or cmd.code=='M400'
+                pen_lifted=(was_drawing and cmd.target is not None
+                            and expected[2]>=settings.paper_z+1.)
+                checkpoint=(cmd.rail_move or cmd.code=='M400' or pen_lifted
                             or moves_since_verify>=MAX_UNVERIFIED_MOVES)
                 if checkpoint:
                     stopped()
@@ -287,6 +300,8 @@ def stream_file(path,settings,stop_event=None,progress=None,run_root=None,arm_fa
             save();progress({'error':str(exc),'report':str(run_dir/'execution.json')})
             raise
         finally:
-            arm.close();report['finished']=datetime.datetime.now().astimezone().isoformat();save()
+            if capture_attached:transport.logger=attached_logger
+            if connected_arm is None:arm.close()
+            report['finished']=datetime.datetime.now().astimezone().isoformat();save()
     report['report_path']=str(run_dir/'execution.json')
     return report

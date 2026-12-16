@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -135,8 +136,9 @@ def parse_args(argv: Optional[list] = None) -> argparse.Namespace:
     p.add_argument("--gcode", "-g", choices=GCODE_CHOICES, default="arc",
                    help="GCode 坐标系：arc=弧形工作区（默认）r∈[230,380]mm、y≥0、默认 x=0 对称 | cartesian=直角绘图区")
     p.add_argument("--provider", default="astra", help="视觉分析供应商（默认 astra）")
-    p.add_argument("--model", default="gpt-6-astra", help="视觉分析模型（默认 gpt-6-astra）")
+    p.add_argument("--model", default="gpt-6.1-sol", help="视觉分析模型（默认 gpt-6.1-sol）")
     p.add_argument("--prompt-provider", default="deepseek", help="设计提示词的供应商（默认 deepseek）")
+    p.add_argument("--prompt-model", default=None, help="提示词模型名称；默认使用供应商配置")
     p.add_argument("--stroke-count", type=int, default=None, help="标准笔画数（楷书；缺省自动从 hanzi_data 查）")
     p.add_argument("--skip-design", action="store_true", help="跳过 DeepSeek，直接用内置提示词")
     p.add_argument("--prompt-literal", action="store_true", help="Treat --prompt as raw DeepSeek input")
@@ -189,6 +191,7 @@ def design_prompt(args: argparse.Namespace, adapter: ModelAdapter, char: str, st
         prompt = generate_analysis_prompt(
             adapter, args.prompt_provider,
             user_prompt=args.prompt, character=char,
+            model_override=args.prompt_model,
             max_tokens=args.prompt_max_tokens,
         )
         logger.info("提示词由 [%s] 生成。", args.prompt_provider)
@@ -318,6 +321,16 @@ def render_compare(args: argparse.Namespace, result: dict, char: str, out_base: 
 # ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
+def analysis_cache(args: argparse.Namespace, config: dict, char: str, stroke_count: int | None):
+    return cache_path(
+        Path(args.image), char=char, script=args.script, provider=args.provider,
+        model=args.model, prompt=args.prompt, prompt_literal=args.prompt_literal,
+        prompt_provider=args.prompt_provider,
+        prompt_max_tokens=args.prompt_max_tokens, skip_design=args.skip_design,
+        stroke_count=stroke_count, config=config,
+    )
+
+
 def main(argv: Optional[list] = None) -> int:
     args = parse_args(argv)
     setup_logging(args.verbose)
@@ -344,16 +357,14 @@ def main(argv: Optional[list] = None) -> int:
         out_base = Path(args.output)
         out_base.parent.mkdir(parents=True, exist_ok=True)
 
-        cache_file, image_hash = cache_path(
-            Path(args.image), char=char, script=args.script, provider=args.provider,
-            model=args.model, prompt=args.prompt, prompt_literal=args.prompt_literal,
-            prompt_provider=args.prompt_provider,
-            prompt_max_tokens=args.prompt_max_tokens, skip_design=args.skip_design,
-            stroke_count=stroke_count, config=config,
-        )
+        cache_file, image_hash = analysis_cache(args, config, char, stroke_count)
         cached_characters = load_keypoints(cache_file)
         prompt_path = out_base.with_name(out_base.name + "_prompt.txt")
         if cached_characters is None:
+            provider = adapter.get_provider(args.provider)
+            if (provider.api_key_env and not provider.api_key
+                    and not os.environ.get(provider.api_key_env, "").strip()):
+                raise ModelAdapterError(f"请设置环境变量 {provider.api_key_env} 后再分析未缓存的图片。")
             # 1) 设计提示词；2) 用视觉模型提取并规范化关键点
             prompt, source = design_prompt(args, adapter, char, stroke_count)
             prompt_path.write_text(prompt, encoding="utf-8")
@@ -361,6 +372,11 @@ def main(argv: Optional[list] = None) -> int:
             max_attempts = max(1, args.analyze_retries + 1)
             result = analyze(args, adapter, config, prompt, char, out_base, max_attempts)
             result["metadata"]["prompt_source"] = source
+            try:
+                save_keypoints(cache_file, result)
+                logger.info("已缓存关键点：图像 SHA-256=%s，路径=%s", image_hash, cache_file)
+            except (OSError, ValueError) as exc:
+                logger.warning("关键点缓存未保存：%s", exc)
         else:
             with Image.open(args.image) as source_image:
                 image_width, image_height = source_image.size
@@ -369,7 +385,7 @@ def main(argv: Optional[list] = None) -> int:
                     "image_width": image_width, "image_height": image_height,
                     "style": "草书" if args.script == "caoshu" else "楷书",
                     "prompt_source": "cache", "cache_hit": True,
-                    "source_image_sha256": image_hash,
+                    "model": f"{args.provider}/{args.model}",
                 },
                 "characters": cached_characters,
             }
@@ -379,6 +395,7 @@ def main(argv: Optional[list] = None) -> int:
             logger.info("关键点缓存命中：图像 SHA-256=%s，跳过提示词设计和视觉识别。", image_hash)
         if char:
             result["metadata"]["char"] = char
+        result["metadata"]["source_image_sha256"] = image_hash
         json_path = out_base.with_suffix(".json")
         json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -389,13 +406,6 @@ def main(argv: Optional[list] = None) -> int:
 
         # 4) 对比渲染图
         render_compare(args, result, char, out_base)
-
-        if cached_characters is None:
-            try:
-                save_keypoints(cache_file, result)
-                logger.info("仅缓存关键点：图像 SHA-256=%s，路径=%s", image_hash, cache_file)
-            except (OSError, ValueError) as exc:
-                logger.warning("关键点缓存未保存：%s", exc)
 
         types = [s.get("stroke_type", "") for s in result["characters"][0]["strokes"]]
         conf = result.get("metadata", {}).get("analysis_confidence", "?")

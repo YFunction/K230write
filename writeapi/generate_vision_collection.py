@@ -57,6 +57,8 @@ CELL_PX = 275
 IMAGE_H = 360
 STEP_MM = .5
 MODEL_ID = "gpt-6-astra"
+DEFAULT_VISION_PROVIDER = "astra"
+DEFAULT_PROMPT_PROVIDER = "deepseek"
 LOG_PATH: Path | None = None
 LOG_LOCK = threading.Lock()
 
@@ -127,11 +129,20 @@ def validate_response(data: dict, text: str) -> None:
 
 
 def model_line(text: str, path: Path, result_path: Path, config: dict) -> dict:
+    selection = config.get("generation", {})
+    vision_provider = selection.get("vision_provider", DEFAULT_VISION_PROVIDER)
+    model = selection.get("vision_model", MODEL_ID)
+    prompt_provider = selection.get("prompt_provider", DEFAULT_PROMPT_PROVIDER)
+    prompt_model = selection.get("prompt_model")
+    design_provider = vision_provider if prompt_provider == "same" else prompt_provider
+    pipeline = f"{prompt_provider}->{vision_provider}"
     if result_path.is_file():
         saved = json.loads(result_path.read_text(encoding="utf-8"))
-        if saved.get("metadata", {}).get("pipeline") == "deepseek->astra" and saved.get("metadata", {}).get("model") == MODEL_ID:
+        if (saved.get("metadata", {}).get("pipeline") == pipeline and
+                saved.get("metadata", {}).get("model") == model and
+                saved.get("metadata", {}).get("prompt_model") == prompt_model):
             validate_response(saved, text)
-            report(f"复用已保存的 DeepSeek→Astra 结果：{text}")
+            report(f"复用已保存的 {pipeline} 结果：{text}")
             return saved
     render_text(text, path)
     requirements = prompt_for(text)
@@ -140,11 +151,14 @@ def model_line(text: str, path: Path, result_path: Path, config: dict) -> dict:
     deepseek_path = result_path.with_name(result_path.stem + "_deepseek.txt")
     prompt_path = result_path.with_name(result_path.stem + "_prompt.txt")
     adapter = ModelAdapter.from_config(config)
-    if deepseek_path.is_file() and deepseek_path.read_text(encoding="utf-8").strip():
+    if prompt_provider == "builtin":
+        designed_prompt = ""
+        report(f"使用内置多字分析要求：{text}")
+    elif deepseek_path.is_file() and deepseek_path.read_text(encoding="utf-8").strip():
         designed_prompt = deepseek_path.read_text(encoding="utf-8").strip()
-        report(f"复用已保存的 DeepSeek 提示词：{text}")
+        report(f"复用已保存的 {design_provider} 提示词：{text}")
     else:
-        report(f"请求 DeepSeek 设计提示词：{text}")
+        report(f"请求 {design_provider} 设计提示词：{text}")
         deepseek_finished = threading.Event()
         def waiting_deepseek() -> None:
             while not deepseek_finished.wait(30):
@@ -152,19 +166,21 @@ def model_line(text: str, path: Path, result_path: Path, config: dict) -> dict:
         threading.Thread(target=waiting_deepseek, daemon=True).start()
         try:
             designed_prompt = generate_analysis_prompt(
-                adapter, "deepseek", user_prompt=requirements, character=text,
+                adapter, design_provider, user_prompt=requirements, character=text,
+                model_override=model if prompt_provider == "same" else prompt_model,
                 temperature=0.0, max_tokens=16000,
             )
         finally:
             deepseek_finished.set()
         deepseek_path.write_text(designed_prompt, encoding="utf-8")
-        report(f"DeepSeek 提示词已保存：{deepseek_path}")
+        report(f"{design_provider} 提示词已保存：{deepseek_path}")
     # The generator's general schema sometimes says 'char'; our multi-character
     # result contract uses 'character'. Keep the exact input geometry explicit.
-    prompt = designed_prompt + "\n\n【本次图片的硬性要求】\n" + requirements
+    prompt = (designed_prompt + "\n\n【本次图片的硬性要求】\n" + requirements
+              if designed_prompt else requirements)
     prompt_path.write_text(prompt, encoding="utf-8")
     image_uri = "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-    report(f"请求 Astra ({MODEL_ID})：{text}")
+    report(f"请求 {vision_provider} ({model})：{text}")
     finished = threading.Event()
     def waiting() -> None:
         while not finished.wait(30):
@@ -172,18 +188,21 @@ def model_line(text: str, path: Path, result_path: Path, config: dict) -> dict:
     threading.Thread(target=waiting, daemon=True).start()
     try:
         raw = adapter.analyze_image(
-            provider_name="astra", images=[image_uri],
+            provider_name=vision_provider, images=[image_uri],
             system_prompt=prompt,
             user_prompt="请按所述 JSON 结构分析这张书法图片。",
-            model_override=MODEL_ID, temperature=0.0, max_tokens=16000,
+            model_override=model, temperature=0.0, max_tokens=16000,
         )
     finally:
         finished.set()
     result_path.with_name(result_path.stem + "_raw.txt").write_text(raw, encoding="utf-8")
-    report(f"收到 Astra 回复，正在校验：{text}")
+    report(f"收到 {vision_provider} 回复，正在校验：{text}")
     data = parse_model_json(raw)
     validate_response(data, text)
-    data.setdefault("metadata", {}).update({"pipeline": "deepseek->astra", "model": MODEL_ID})
+    data.setdefault("metadata", {}).update({"pipeline": pipeline, "model": model,
+                                              "vision_provider": vision_provider,
+                                              "prompt_provider": prompt_provider,
+                                              "prompt_model": prompt_model})
     result_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     report(f"识别结果已保存：{result_path}")
     return data
@@ -283,10 +302,14 @@ def generate_work(index: int, work: tuple, output: Path, config: dict) -> dict:
                                   "stroke_type": f"{char['character']} {stroke['stroke_type']}"})
         smooth_chars.append({"character": char["character"], "role": role,
                              "anchor_mm": [x, y], "cell_mm": cell, "strokes": smooth})
+    selection = config.get("generation", {})
+    vision_provider = selection.get("vision_provider", DEFAULT_VISION_PROVIDER)
+    model = selection.get("vision_model", MODEL_ID)
+    prompt_provider = selection.get("prompt_provider", DEFAULT_PROMPT_PROVIDER)
     result = {"metadata": {"title": title, "kind": kind,
-                           "source": "rendered image -> DeepSeek prompt -> Astra vision",
-                           "prompt_source": "deepseek",
-                           "model": f"astra/{MODEL_ID}",
+                           "source": f"rendered image -> {prompt_provider} prompt -> {vision_provider} vision",
+                           "prompt_source": prompt_provider,
+                           "model": f"{vision_provider}/{model}",
                            "total_strokes": len(gcode_strokes)},
               "characters": chars}
     trajectory = {"title": title, "units": "mm", "coordinate_system": "arc",
@@ -310,10 +333,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT.parent / "output" / "calligraphy_10_deepseek_astra")
     parser.add_argument("--only", type=int, choices=range(1, 11))
+    parser.add_argument("--text", help="生成一段自定义汉字（1 至 8 字）")
+    parser.add_argument("--vision-provider", default=DEFAULT_VISION_PROVIDER)
+    parser.add_argument("--vision-model", default=MODEL_ID)
+    parser.add_argument("--prompt-provider", default=DEFAULT_PROMPT_PROVIDER,
+                        help="builtin、same 或配置中的文字模型服务商")
+    parser.add_argument("--prompt-model", default="")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--retries", type=int, default=0,
                         help="API 请求失败后的重试次数；默认 0，避免上游持续报错时重复请求")
     args = parser.parse_args()
+    if args.text is not None and (not 1 <= len(args.text) <= 8 or
+                                  any(not "\u4e00" <= char <= "\u9fff" for char in args.text)):
+        parser.error("--text must contain 1 to 8 Chinese characters")
+    if args.text is not None and args.only is not None:
+        parser.error("--text and --only cannot be combined")
     if not 1 <= args.workers <= 4:
         parser.error("--workers must be between 1 and 4")
     if not 0 <= args.retries <= 3:
@@ -321,10 +355,26 @@ def main() -> int:
     load_dotenv(ENGINE / ".env")
     config = json.loads((ENGINE / "config.json").read_text(encoding="utf-8"))
     config.setdefault("request", {})["max_retries"] = args.retries
+    providers = config.get("providers", {})
+    if args.vision_provider not in providers or not providers[args.vision_provider].get("supports_vision"):
+        parser.error("--vision-provider is not a configured vision provider")
+    if (args.prompt_provider not in {"builtin", "same"} and
+            args.prompt_provider not in providers):
+        parser.error("--prompt-provider is not configured")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/+\-]{0,127}", args.vision_model):
+        parser.error("--vision-model has invalid characters")
+    if args.prompt_model and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/+\-]{0,127}", args.prompt_model):
+        parser.error("--prompt-model has invalid characters")
+    config["generation"] = {"vision_provider": args.vision_provider,
+                            "vision_model": args.vision_model,
+                            "prompt_provider": args.prompt_provider,
+                            "prompt_model": args.prompt_model or None}
     args.output.mkdir(parents=True, exist_ok=True)
     LOG_PATH = args.output / "progress.log"
-    report(f"输出目录：{args.output}；模型：{MODEL_ID}；并发：{args.workers}；重试：{args.retries}")
-    selected = [(i, work) for i, work in enumerate(WORKS, 1) if args.only is None or i == args.only]
+    report(f"输出目录：{args.output}；视觉模型：{args.vision_provider}/{args.vision_model}；"
+           f"提示词：{args.prompt_provider}；并发：{args.workers}；重试：{args.retries}")
+    selected = ([(1, ("idiom", args.text, None))] if args.text is not None else
+                [(i, work) for i, work in enumerate(WORKS, 1) if args.only is None or i == args.only])
     records = []
     # Only queue work as capacity becomes available. A failed task must not
     # start the remaining eight requests merely because they were pre-submitted.

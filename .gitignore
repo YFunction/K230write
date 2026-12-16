@@ -1,6 +1,9 @@
 # Secrets and machine-specific credentials
 .env
 .env.*
+**/.env
+**/.env.*
+**/engine/.env
 *.pem
 *.key
 *.p12
@@ -8,6 +11,13 @@
 id_rsa*
 id_ed25519*
 **/model_keys.json
+**/model_profiles.json
+**/hexbot-control-web.conf
+**/hexbot-arm.conf
+**/50-wifi.yaml
+**/50-wifi.yml
+**/k230-network.json
+**/hexbot-wifi.json
 **/credentials.json
 **/secrets.json
 
@@ -17,19 +27,24 @@ __pycache__/
 .venv/
 venv/
 *.log
-**/data/jobs/
-**/data/keypoint_cache/
+**/data/
+**/runs/
 **/manual_sim/state.json
 **/manual_sim/work_height.json
+**/custom_cache/
 
-# Local packages, upstream checkouts, and generated archives
+# Third-party / large runtime assets that should be obtained separately
 research/Gwrite_upstream/
 writeapi/vendor/
-writeapi_deploy/_web_test_runtime/
-writeapi_deploy/_web_test_*/
+writeapi/engine/hanzi_data/*
+!writeapi/engine/hanzi_data/README.md
+gwrite/hanzi_data/
+
+# Generated archives
 *.zip
 *.tgz
 *.tar.gz
+*.tar
 
 # Local tool and editor state
 .idea/

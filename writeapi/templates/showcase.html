@@ -3,106 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>笔迹成画 · 书写轨迹展示</title>
-  <link rel="stylesheet" href="/static/showcase.css">
+  <title>书写轨迹</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='showcase.css') }}">
 </head>
 <body>
   <main class="page">
-    <header class="masthead">
-      <div class="brand"><span class="brand-mark">墨</span><span>笔迹成画 <small>INK · MOTION</small></span></div>
-      <button id="key-settings-button" class="settings-button" type="button" aria-haspopup="dialog">模型密钥 <span id="key-indicator" class="key-indicator" aria-hidden="true"></span></button>
-    </header>
-
-    <section class="intro" aria-labelledby="page-title">
-      <div class="intro-copy">
-        <div class="eyebrow"><span></span> 从图像，看见笔锋</div>
-        <h1 id="page-title">一笔一画，<em>深浅有迹。</em></h1>
-        <p>上传一张书法图片，或选用已经渲染好的成语。这里直接呈现最终二维笔迹：颜色代表下笔深度，起笔处的数字代表笔画顺序。</p>
-      </div>
-      <div class="intro-art" aria-hidden="true"><span>书</span><i></i></div>
-    </section>
-
-    <div class="workspace">
-      <section class="source-panel" aria-labelledby="source-title">
-        <div class="section-heading"><span class="section-num">01</span><div><h2 id="source-title">选择字迹</h2><p>从一张图片开始</p></div></div>
-        <div class="switcher" role="tablist" aria-label="输入方式">
-          <button id="preset-tab" class="switch active" type="button" role="tab" aria-selected="true" aria-controls="preset-pane">成语示例</button>
-          <button id="upload-tab" class="switch" type="button" role="tab" aria-selected="false" aria-controls="upload-pane">上传图片</button>
-        </div>
-
-        <div id="preset-pane" role="tabpanel" aria-labelledby="preset-tab">
-          <p class="pane-copy">选一幅已渲染的字样，作为识别流程的输入图片。</p>
-          <div class="preset-grid">
-            {% for preset in presets %}
-            <button class="preset-card{% if loop.first %} selected{% endif %}" type="button" data-preset="{{ preset.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
-              <img src="{{ preset.preview }}" alt="{{ preset.text }}的书法渲染图" loading="{{ 'eager' if loop.first else 'lazy' }}">
-              <span class="preset-meta"><strong>{{ preset.text }}</strong><small>{{ preset.note }}</small></span>
-            </button>
-            {% endfor %}
-          </div>
-          <button id="preset-analyze-button" class="primary-button" type="button">分析这幅成语图片 <span aria-hidden="true">↗</span></button>
-          <p class="source-note">这里仅展示输入图片。最终轨迹必须等待模型 pipeline 完成后生成。</p>
-        </div>
-
-        <div id="upload-pane" role="tabpanel" aria-labelledby="upload-tab" hidden>
-          <p class="pane-copy">选择黑字浅底的单字或多字图片。</p>
-          <label id="drop-zone" class="drop-zone" for="upload-input">
-            <span class="upload-icon" aria-hidden="true">↑</span>
-            <strong id="upload-title">点击选择，或拖入图片</strong>
-            <span>PNG、JPG、WEBP · 最大 8 MB</span>
-            <img id="upload-preview" alt="待分析的书法图片" hidden>
-            <input id="upload-input" type="file" accept="image/png,image/jpeg,image/webp,image/*">
-          </label>
-          <button id="analyze-button" class="primary-button" type="button" disabled>生成二维笔迹 <span aria-hidden="true">↗</span></button>
-          <p class="source-note">模型识别需要 MicuAPI 密钥。<button id="inline-key-settings" class="inline-link" type="button">设置模型密钥</button></p>
-        </div>
-      </section>
-
-      <section class="result-panel" aria-labelledby="result-title">
-        <div class="result-top">
-          <div class="section-heading"><span class="section-num">02</span><div><h2 id="result-title">最终二维轨迹</h2><p id="result-subtitle">龙飞凤舞 · 等待运行</p></div></div>
-          <a id="download-link" class="download-link" href="#" download="二维轨迹.png" hidden>下载图片 <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="canvas-wrap">
-          <img id="result-image" alt="模型 pipeline 生成的最终二维轨迹" hidden>
-          <div id="result-empty" class="result-empty"><span>笔</span><strong>尚未生成轨迹</strong><small>点击分析，模型 pipeline 完成后才会显示最终结果</small></div>
-        </div>
-        <div id="progress-wrap" class="progress-wrap" aria-live="polite">
-          <div class="progress-heading"><span id="progress-label">等待开始</span><span id="progress-state">未运行</span></div>
-          <div id="progress-track" class="progress-track" role="progressbar" aria-label="识别进度" aria-valuetext="未运行"><div id="progress-fill" class="progress-fill"></div></div>
-        </div>
-        <div id="result-legend" class="result-foot" hidden>
-          <div class="legend" aria-label="下笔深度颜色图例"><span>浅</span><i></i><span>深</span><small>相对下笔深度</small></div>
-          <span class="order-key"><b>1</b> 起笔序号</span>
-        </div>
-        <p id="status" class="status" role="status" aria-live="polite">当前只有输入图片，尚未调用模型。</p>
-      </section>
+    <div class="words" aria-label="候选词语">
+      {% for preset in presets %}
+      <button class="word" type="button" data-preset="{{ preset.id }}" aria-pressed="false">{{ preset.text }}</button>
+      {% endfor %}
     </div>
-    <footer>笔迹成画 · 书写轨迹可视化</footer>
+    <section class="result" aria-label="书写轨迹" hidden>
+      <p id="status" role="status"></p>
+      <img id="result-image" alt="二维书写轨迹，颜色表示下笔深度，数字表示笔画顺序" hidden>
+    </section>
   </main>
 
-  <dialog id="key-dialog" class="key-dialog" aria-labelledby="key-dialog-title">
-    <div class="dialog-heading"><div><span class="dialog-eyebrow">MODEL ACCESS</span><h2 id="key-dialog-title">模型密钥设置</h2></div><button id="key-close" class="dialog-close" type="button" aria-label="关闭">×</button></div>
-    <p class="dialog-intro">保存后，下一次图片或成语分析会使用刚输入的密钥。密钥保存在当前 WSL 用户目录，页面不会显示已保存的值。</p>
-    <form id="key-form" autocomplete="off">
-      <div class="model-setting">
-        <div class="model-setting-head"><strong>笔画识别 · 必需</strong><span id="micuapi-status" class="key-status">读取中</span></div>
-        <p><b>gpt-6-astra</b> · MicuAPI 第三方接口<br><span>请求地址：https://www.micuapi.ai/v1</span><br><code>MICUAPI_API_KEY</code></p>
-        <label for="micuapi-key">输入新的 MicuAPI 密钥</label>
-        <input id="micuapi-key" name="micuapi" type="password" autocomplete="off" spellcheck="false" placeholder="留空则保留已保存的密钥">
+  <dialog id="developer" class="developer" aria-labelledby="developer-title">
+    <header class="dialog-heading">
+      <div>
+        <h1 id="developer-title">开发者模式</h1>
+        <p id="environment" role="status"></p>
       </div>
-      <div class="model-setting">
-        <div class="model-setting-head"><strong>提示词设计 · 可选</strong><span id="deepseek-status" class="key-status">读取中</span></div>
-        <p><b>deepseek-v4-flash</b> · DeepSeek 接口<br><span>请求地址：https://api.deepseek.com/v1</span><br><code>DEEPSEEK_API_KEY</code></p>
-        <label for="deepseek-key">输入新的 DeepSeek 密钥</label>
-        <input id="deepseek-key" name="deepseek" type="password" autocomplete="off" spellcheck="false" placeholder="留空则保留已保存的密钥">
-        <small>未配置时使用项目内置提示词。</small>
-      </div>
-      <p id="key-message" class="key-message" role="status" aria-live="polite"></p>
-      <button id="key-save" class="primary-button" type="submit">保存并设为当前密钥 <span aria-hidden="true">↗</span></button>
-    </form>
+      <button id="developer-close" class="secondary" type="button" autofocus>关闭</button>
+    </header>
+
+    <div class="tools-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>关键点缓存</h2>
+          <button id="refresh-cache" class="secondary" type="button">刷新</button>
+        </div>
+        <p id="cache-summary" role="status">读取中…</p>
+        <p id="cached-glyphs" class="glyphs" hidden></p>
+        <ul id="preset-status" class="preset-status" aria-label="候选词缓存命中状态"></ul>
+        <details id="cache-details">
+          <summary>逐条记录与哈希</summary>
+          <ul id="cache-list" class="cache-list"></ul>
+        </details>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>模型与测试输入</h2>
+          <a href="/advanced">完整分析页</a>
+        </div>
+        <form id="keys" autocomplete="off">
+          <label>MicuAPI <span id="micuapi-status" class="muted"></span>
+            <input type="password" name="micuapi" placeholder="输入新密钥" spellcheck="false">
+          </label>
+          <label>DeepSeek <span id="deepseek-status" class="muted"></span>
+            <input type="password" name="deepseek" placeholder="输入新密钥" spellcheck="false">
+          </label>
+          <button class="secondary" type="submit">保存密钥</button>
+          <p id="key-message" role="status"></p>
+        </form>
+        <form id="upload" enctype="multipart/form-data">
+          <label>测试图片 <input type="file" name="image" accept="image/*" required></label>
+          <div class="fields">
+            <label>书体
+              <select name="script"><option value="kaishu">楷书</option><option value="caoshu">草书</option></select>
+            </label>
+            <label>坐标模式
+              <select name="gcode"><option value="cartesian">直角</option><option value="arc">弧形</option></select>
+            </label>
+            <label>步长 mm <input type="number" name="step_mm" min="0.05" max="5" step="0.05" value="0.5" required></label>
+          </div>
+          <label>提示词附加要求 <textarea name="prompt" rows="2" maxlength="20000"></textarea></label>
+          <button class="secondary" type="submit">运行测试</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel task">
+      <h2>任务诊断</h2>
+      <p id="debug-state">从候选词或测试图片开始一项任务。</p>
+      <dl id="job-details" class="job-details" hidden></dl>
+      <div id="job-previews" class="job-previews" hidden></div>
+      <ul id="job-files" class="job-files" aria-label="任务文件"></ul>
+      <details id="log-panel" open hidden>
+        <summary>运行日志</summary>
+        <pre id="job-log" aria-label="运行日志" tabindex="0"></pre>
+      </details>
+    </section>
   </dialog>
-  <script id="preset-data" type="application/json">{{ presets | tojson }}</script>
-  <script src="/static/showcase.js" defer></script>
+  <script src="{{ url_for('static', filename='showcase.js') }}" defer></script>
 </body>
 </html>

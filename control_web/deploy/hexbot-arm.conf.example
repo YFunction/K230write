@@ -1,0 +1,5 @@
+# Optional override for the serial port used by both the web controller and
+# the OLED task menu. The packaged services default to /dev/ttyS3 @ 1000000.
+# Copy to /etc/hexbot-arm.conf with mode 0600 if your wiring differs.
+HEXBOT_ARM_PORT=/dev/ttyS3
+HEXBOT_ARM_BAUD=1000000

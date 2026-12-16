@@ -1,0 +1,33 @@
+[Unit]
+Description=HEXBOT Wi-Fi LAN web controller
+After=dexarm-pinmux.service
+Wants=dexarm-pinmux.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hexbot-web
+EnvironmentFile=/etc/hexbot-control-web.conf
+Environment=HEXBOT_ARM_PORT=/dev/ttyS3 HEXBOT_ARM_BAUD=1000000
+EnvironmentFile=-/etc/hexbot-arm.conf
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/hexbot-web/control_web/app.py --mode k230 --lan --listen 80 --port ${HEXBOT_ARM_PORT} --baud ${HEXBOT_ARM_BAUD} --runs /var/lib/hexbot-control-web/runs
+RuntimeDirectory=hexbot-control-web
+RuntimeDirectoryMode=0700
+StateDirectory=hexbot-control-web
+UMask=0077
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/run/lock
+ProtectHome=read-only
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=/dev/ttyS2 rw
+DeviceAllow=/dev/ttyS3 rw
+TimeoutStopSec=12s
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
